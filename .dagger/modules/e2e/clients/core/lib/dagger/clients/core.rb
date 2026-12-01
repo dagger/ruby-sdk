@@ -5,7 +5,7 @@ require "dagger"
 module Dagger
   module Clients
     module Core
-      CORE_DIGEST = "sha256:259e7b1367309d7244b5a9050bc3549d95ec7ebba01fddb82f61c83e05705e06".freeze
+      CORE_DIGEST = "sha256:e84e0bfe95b1a4d3dcc177bbdb1f23859161816ded74793596242c0ce683ff9a".freeze
 
       autoload :AcronymStyle, "dagger/clients/core/acronym_style"
       autoload :Address, "dagger/clients/core/address"
