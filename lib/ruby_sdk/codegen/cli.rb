@@ -14,6 +14,7 @@ class RubySdk
     # and the member written to a directory the engine reads back.
     module CLI
       USAGE = "usage: cli.rb core <names.json> <stand-in-schema.json> <out> | " \
+              "release-core <names.json> <schema.json> <out> <version> | " \
               "client <names.json> <schema.json> <out> <name> <ref> <core-digest> [<pin>] | " \
               "roots <names.json> <out> [<schema.json> <name>]...".freeze
 
@@ -26,6 +27,7 @@ class RubySdk
         Naming.names = read(names)
         case command
         when "core" then core(args)
+        when "release-core" then release_core(args)
         when "client" then client(args)
         when "roots" then roots(args)
         else raise Error, USAGE
@@ -37,6 +39,13 @@ class RubySdk
         raise Error, USAGE unless schema_path && out
 
         Package.write(Package.core(Schema.new(Partition.core_only(read(schema_path)))), out)
+      end
+
+      def release_core(args)
+        schema_path, out, version = args
+        raise Error, USAGE unless schema_path && out && version
+
+        Package.write(Package.core(Schema.new(read(schema_path)), version:), out)
       end
 
       def client(args)

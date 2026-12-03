@@ -116,6 +116,20 @@ class CoreTest < Minitest::Test
                  core_files.fetch("lib/dagger/clients/core.rb"))
   end
 
+  def test_a_release_core_requires_dagger_sdk_at_its_version_from_a_schema_without_the_stand_in
+    Dir.mktmpdir do |dir|
+      File.write("#{dir}/schema.json", JSON.generate(core_document))
+      RubySdk::Codegen::CLI.run(["release-core", NAMES, "#{dir}/schema.json", "#{dir}/out", "1.0.0.beta.1"])
+      gemspec = "dagger-clients-core.gemspec"
+      written = Dir.chdir("#{dir}/out") { Dir.glob("**/*", File::FNM_DOTMATCH).select { File.file?(it) } }
+
+      assert_equal core_files.keys.sort, written.sort
+      assert_includes File.read("#{dir}/out/#{gemspec}"), %(spec.version = "1.0.0.beta.1"\n)
+      assert_includes File.read("#{dir}/out/#{gemspec}"), %(spec.add_dependency "dagger-sdk", "= 1.0.0.beta.1"\n)
+      (core_files.keys - [gemspec]).each { assert_equal core_files.fetch(it), File.read("#{dir}/out/#{it}"), it }
+    end
+  end
+
   def test_golden_files
     GOLDEN_FILES.each do |path|
       assert_equal File.read(File.join(GOLDEN, path)), core_files.fetch(path), path
