@@ -42,6 +42,8 @@ class RubySdk
     def self.local_ref: (String subpath) -> String
     def self.client_dirs: (directory existing) -> Array[String]
     def self.module_image: (directory directory, String image) -> String
+    def self.codegen_with: (directory sdk, String image, String version,
+                            Hash[String, Dagger::Clients::Core::File] schemas, Array[String] args) -> directory
     def self.check_members: (String path, directory existing, Array[String] client_dirs) -> void
     def self.check_manifest: (String path, directory existing) -> void
     def self.path_gems: (Array[String] client_dirs) -> Array[Array[String]]
