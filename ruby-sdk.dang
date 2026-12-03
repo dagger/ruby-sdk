@@ -59,6 +59,13 @@ type RubySdk {
     Mod(path: path, ws: ws, ruby: ruby)
   }
 
+  """
+  The two gems a Dagger release publishes.
+  """
+  pub libraries: Libraries! {
+    Libraries(ruby: ruby)
+  }
+
   let ruby: RubyHalf! {
     RubyHalf(template: template, rubyVersion: rubyVersion, targetVersion: targetVersion)
   }

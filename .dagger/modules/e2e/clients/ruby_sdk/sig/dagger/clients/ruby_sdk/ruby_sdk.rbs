@@ -12,6 +12,7 @@ module Dagger
         def generate_scope: (ws: ::Dagger::Clients::Core::Workspace, is_module: bool, name: ::String, clients: ::Array[::Dagger::Type]) -> ::Dagger::Clients::Core::Workspace
         def steep: (ws: ::Dagger::Clients::Core::Workspace) -> ::Dagger::Clients::Core::Check
         def mod: (ws: ::Dagger::Clients::Core::Workspace, ?path: ::String?) -> RubySDKMod
+        def libraries: () -> RubySDKLibraries
       end
     end
   end

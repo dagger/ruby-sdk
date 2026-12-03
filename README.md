@@ -590,8 +590,31 @@ fails with its message only.
 The SDK is released by this repository's tags, which `dagger module install`
 takes, and `CHANGELOG.md` records each release. A scope vendors the library
 and its clients as path gems at `dagger generate`, so a module runs the SDK it
-was generated with until it is generated again; nothing is published to
-RubyGems.
+was generated with until it is generated again.
+
+Each Dagger release also publishes two gems to RubyGems, for a Ruby program
+that does not use this SDK's generation:
+
+- `dagger-sdk`: the library, `sdk/`.
+- `dagger-clients-core`: the core client, generated for that release. It
+  requires `dagger-sdk` at exactly the same version.
+
+A Dagger version maps to a gem version with each `-` replaced by `.`:
+v1.0.0-beta.31 is `1.0.0.beta.31`.
+
+```ruby
+gem "dagger-clients-core", "1.0.0.beta.31"
+```
+
+```ruby
+require "dagger/clients/core"
+
+puts Dagger::Clients::Core.core.container.from(address: "alpine").with_exec(args: %w[echo ok]).stdout
+```
+
+The unrelated gem `dagger` also provides `require "dagger"`: do not install it
+beside these gems. A scope with a generated `sdk/` already has both gems as
+path gems: do not add them to its Gemfile.
 
 ## Contributing
 

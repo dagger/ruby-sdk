@@ -27,6 +27,27 @@ class RubySdk
 
   def steep(ws:, path: nil) = Steep.new(ws:, image:, target_version: @target_version).check(path)
 
+  # RubyGems turns a "-" into ".pre.": 1.0.0-beta.1 is published as 1.0.0.beta.1.
+  def libraries_dist(version:, schema:)
+    gem_version = version.tr("-", ".")
+    core = Scope.codegen_with(source, image, "v#{version}", { "/schemas/schema.json" => schema },
+                              ["release-core", "/schemas/schema.json", "/out", gem_version])
+    gemspec = source.file(path: "sdk/dagger-sdk.gemspec").contents
+                    .sub(%(spec.version = "0.0.0"), %(spec.version = #{gem_version.dump}))
+    Dagger::Clients::Core.core.container.from(address: image)
+                         .with_directory(path: "/sdk", source: source.directory(path: "sdk"))
+                         .with_new_file(path: "/sdk/dagger-sdk.gemspec", contents: gemspec)
+                         .with_directory(path: "/core", source: core)
+                         .with_directory(path: "/dist", source: Dagger::Clients::Core.core.directory)
+                         .with_workdir(path: "/sdk")
+                         .with_exec(args: ["gem", "build", "dagger-sdk.gemspec", "--output",
+                                           "/dist/dagger-sdk-#{gem_version}.gem"])
+                         .with_workdir(path: "/core")
+                         .with_exec(args: ["gem", "build", "dagger-clients-core.gemspec", "--output",
+                                           "/dist/dagger-clients-core-#{gem_version}.gem"])
+                         .directory(path: "/dist")
+  end
+
   private
 
   def source = Dagger::Mod.module_source

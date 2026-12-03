@@ -38,6 +38,11 @@ module Dagger
         def mod(ws:, path: nil)
           RubySDKMod.new(@query.select("mod", ws:, path:))
         end
+
+        # The two gems a Dagger release publishes.
+        def libraries
+          RubySDKLibraries.new(@query.select("libraries"))
+        end
       end
     end
   end

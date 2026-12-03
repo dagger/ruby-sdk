@@ -15,6 +15,7 @@ include = [
   "ruby-sdk.dang",
   "ruby-half.dang",
   "mod.dang",
+  "libraries.dang",
   "Gemfile",
   "Gemfile.lock",
   "dagger.gemfile",

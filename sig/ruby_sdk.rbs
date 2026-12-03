@@ -13,6 +13,7 @@ class RubySdk
   def steep: (ws: Dagger::Clients::Core::Workspace, ?path: String?) -> nil
   def generate_scope: (ws: Dagger::Clients::Core::Workspace, is_module: bool, name: String,
                        clients: Array[Dagger::Clients::Core::ModuleSource]) -> Dagger::Clients::Core::Workspace
+  def libraries_dist: (version: String, schema: Dagger::Clients::Core::File) -> Dagger::Clients::Core::Directory
 
   private
 
@@ -26,6 +27,7 @@ class RubySdk
     Core: singleton(Dagger::Clients::Core)
 
     def self?.run: (Hash[String, untyped] request) -> untyped
+    def self?.libraries_dist: (RubySdk sdk, Hash[String, untyped] args) -> String
     def self?.load: (singleton(Dagger::Type) type, String id) -> untyped
   end
 
