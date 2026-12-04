@@ -8,12 +8,13 @@ require_relative "ruby_sdk/steep"
 class RubySdk
   TEMPLATES = %w[default empty].freeze
 
-  attr_reader :template, :ruby_version
+  attr_reader :template, :ruby_version, :generate_libraries
 
-  def initialize(template:, ruby_version:, target_version:)
+  def initialize(template:, ruby_version:, target_version:, generate_libraries:)
     @template = template
     @ruby_version = ruby_version
     @target_version = target_version
+    @generate_libraries = generate_libraries
   end
 
   def find_client_root(ws:) = Scope.find_root(ws)
@@ -22,7 +23,7 @@ class RubySdk
     raise Error, "no template #{template.inspect}: choose #{TEMPLATES.join(" or ")}" unless TEMPLATES.include?(template)
 
     Scope.new(ws:, is_module:, name:, clients:, sdk: source, image:, target_version: @target_version, template:,
-              ruby_version:).generated
+              ruby_version:, generate_libraries:).generated
   end
 
   def steep(ws:, path: nil) = Steep.new(ws:, image:, target_version: @target_version).check(path)

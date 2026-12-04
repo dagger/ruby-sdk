@@ -18,6 +18,11 @@ type RubyHalf {
   pub targetVersion: String!
 
   """
+  Whether a scope vendors the library and its core client, as the SDK's setting gives it.
+  """
+  pub generateLibraries: Boolean!
+
+  """
   Run one function of the Ruby half, its arguments as JSON with objects by ID; its result as JSON.
   """
   pub call(fnName: String!, fnArgs: String!): String! {
@@ -25,6 +30,7 @@ type RubyHalf {
       template: template,
       rubyVersion: rubyVersion,
       targetVersion: targetVersion,
+      generateLibraries: generateLibraries,
       function: fnName,
       args: fnArgs,
       moduleSource: currentModule.source.id,

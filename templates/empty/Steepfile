@@ -1,11 +1,15 @@
 D = Steep::Diagnostic
 
-# lib/ and its #: annotations, against the signatures of the SDK, the clients
-# and the module's fields and enums, which dagger generate writes.
+# lib/ and its #: annotations, against the signatures of the dagger-sdk and
+# dagger-clients-core gems, and of the clients and the module's fields and
+# enums, which dagger generate writes.
 target :module do
-  signature "sig", "sdk/sig", "sdk/entrypoint", "clients"
+  signature "sig", "sdk/entrypoint", "clients"
+  # With generateLibraries, the dagger-clients-core library is clients/core.
+  ignore_signature "clients/core"
   check "lib", inline: true
-  library "json", "net-http", "uri", "socket", "timeout", "fileutils", "digest", "open3"
+  library "dagger-sdk", "dagger-clients-core",
+          "json", "net-http", "uri", "socket", "timeout", "fileutils", "digest", "open3"
   # Parameters of another kind than their annotation's, and a constant that
   # names nothing, fail as dagger generate refuses them on a function.
   configure_code_diagnostics(
