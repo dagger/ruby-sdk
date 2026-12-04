@@ -24,6 +24,11 @@ module Dagger
           @query.select("targetVersion").execute
         end
 
+        # Whether a scope vendors the library and its core client, as the SDK's setting gives it.
+        def generate_libraries
+          @query.select("generateLibraries").execute
+        end
+
         # Run one function of the Ruby half, its arguments as JSON with objects by ID; its result as JSON.
         def call(fn_name:, fn_args:)
           @query.select("call", fnName: fn_name, fnArgs: fn_args).execute
