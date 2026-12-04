@@ -69,3 +69,9 @@ Metrics/PerceivedComplexity:
 Metrics/BlockLength:
   Exclude:
     - "test/**/*"
+
+# Dagger's release publishes dagger-sdk from CI with an API key, which
+# rubygems_mfa_required would refuse.
+Gemspec/RequireMFA:
+  Exclude:
+    - "sdk/dagger-sdk.gemspec"

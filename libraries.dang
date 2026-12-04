@@ -1,0 +1,27 @@
+"""
+The two gems a Dagger release publishes: dagger-sdk, the library, and dagger-clients-core, the core client generated for that release.
+"""
+type Libraries {
+  let ruby: RubyHalf!
+
+  """
+  dagger-sdk-<gem version>.gem and dagger-clients-core-<gem version>.gem, where version is a Dagger release without its "v" and the gem version is version with each "-" replaced by ".". The core client is generated from schema, the release's introspection JSON, and requires dagger-sdk at exactly the gem version.
+  """
+  pub dist(version: String!, schema: File!): Directory! {
+    let id = (JSON.decode(ruby.call("librariesDist", JSON.encode({{version: version, schema: schema.id}}))) :: String!)
+    node(id: (id :: ID!)).{{... on Directory!}}
+  }
+
+  """
+  Install the two gems of dist alone on Ruby 3.4, the oldest the SDK supports, and load the core client.
+  """
+  pub check(dist: Directory!): Void {
+    container
+      .from("ruby:3.4-slim@sha256:d1495ff8630c2f86d61f9bda1b8951851f90274aa840c7e62e97876f7c4b3130")
+      .withDirectory("/dist", dist)
+      .withExec(["sh", "-c", "gem install --local /dist/dagger-sdk-*.gem && gem install --local /dist/dagger-clients-core-*.gem"])
+      .withExec(["ruby", "-e", "require 'dagger'; require 'dagger/clients/core'; Dagger::Clients::Core::Container; abort 'no CORE_DIGEST' if Dagger::Clients::Core::CORE_DIGEST.empty?"])
+      .sync
+    null
+  }
+}

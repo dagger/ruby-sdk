@@ -249,6 +249,26 @@
       }
     }
   ],
+  "lib/e2e/libraries_checks.rb": [
+    {
+      "class": "E2E",
+      "nesting": [
+        "E2E"
+      ],
+      "methods": {
+        "libraries_dist_check": {
+          "line": 6,
+          "params": [
+            {
+              "name": "ws",
+              "type": "Core::Workspace"
+            }
+          ],
+          "returns": "void"
+        }
+      }
+    }
+  ],
   "lib/e2e/module_checks.rb": [
     {
       "class": "E2E",

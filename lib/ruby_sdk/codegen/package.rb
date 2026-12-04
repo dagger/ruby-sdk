@@ -9,7 +9,7 @@ class RubySdk
 
       module_function
 
-      def core(schema)
+      def core(schema, version: VERSION)
         Partition.check_attribution(schema)
         namespace = "Dagger::Clients::Core"
         render = Render.new(schema, namespace)
@@ -17,7 +17,8 @@ class RubySdk
         files = type_files(render, types, "dagger/clients/core")
         files["lib/dagger/clients/core.rb"] = core_index(render, types, Partition.core_digest(schema))
         files["sig/dagger/clients/core.rbs"] = "#{Render::HEADER}\n#{render.nest(core_index_rbs)}"
-        files["dagger-clients-core.gemspec"] = gemspec("dagger-clients-core", "Bindings of the Dagger core API")
+        files["dagger-clients-core.gemspec"] = gemspec("dagger-clients-core", "Bindings of the Dagger core API",
+                                                       version:)
         files[".dagger-generated"] = CORE
         files
       end
@@ -55,13 +56,15 @@ class RubySdk
         opening + indented + closing
       end
 
-      def gemspec(name, summary, dependencies = [])
-        deps = ["dagger-sdk", *dependencies].map { "  spec.add_dependency #{it.dump}\n" }.join
+      # A released gem requires dagger-sdk at exactly its own version.
+      def gemspec(name, summary, dependencies = [], version: VERSION)
+        sdk = version == VERSION ? ["dagger-sdk"] : ["dagger-sdk", "= #{version}"]
+        deps = [sdk, *dependencies.map { [it] }].map { "  spec.add_dependency #{it.map(&:dump).join(", ")}\n" }.join
         <<~RUBY
           #{Render::HEADER}
           Gem::Specification.new do |spec|
             spec.name = #{name.dump}
-            spec.version = #{VERSION.dump}
+            spec.version = #{version.dump}
             spec.summary = #{summary.dump}
             spec.authors = ["Dagger"]
             spec.license = "Apache-2.0"

@@ -13,7 +13,7 @@ or a plain project.
 
 | Path | What it holds |
 | --- | --- |
-| `ruby-sdk.dang`, `ruby-half.dang`, `mod.dang` | The SDK module: a thin Dang wrapper (`[runtime] source = "dang"` in `dagger-module.toml`). `ruby-sdk.dang` declares the API; `ruby-half.dang` runs `lib/ruby_sdk.rb` in an exec on the pinned image |
+| `ruby-sdk.dang`, `ruby-half.dang`, `mod.dang`, `libraries.dang` | The SDK module: a thin Dang wrapper (`[runtime] source = "dang"` in `dagger-module.toml`). `ruby-sdk.dang` declares the API; `ruby-half.dang` runs `lib/ruby_sdk.rb` in an exec on the pinned image; `libraries.dang` builds the gems a Dagger release publishes |
 | `lib/ruby_sdk/` | Generation (`scope.rb`), the Steep check (`steep.rb`), annotation parsing (`signatures.rb`), gems outside a module (`resources.rb`), the client generator (`codegen/`) |
 | `sdk/` | The `dagger-sdk` gem that every scope vendors: sessions, the query builder, and `Dagger::Mod`, the module runtime that also renders `main.dang`, `types.dang` and `build.dang` |
 | `clients/` | The SDK module's own generated core and roots clients, from the plain scope `.` |
@@ -64,7 +64,7 @@ directory, with the SDK installed by path:
 
 ```sh
 ws=$(mktemp -d) && git -C "$ws" init -q
-rsync -a --relative dagger-module.toml ruby-sdk.dang ruby-half.dang mod.dang Gemfile Gemfile.lock \
+rsync -a --relative dagger-module.toml ruby-sdk.dang ruby-half.dang mod.dang libraries.dang Gemfile Gemfile.lock \
   dagger.gemfile lib sdk clients templates images "$ws/ruby-sdk/"
 cd "$ws" && dagger module install ./ruby-sdk
 # then each command of the README's Quickstart; a second dagger generate changes nothing
@@ -119,6 +119,10 @@ A module's `sdk/entrypoint/dang.toml` is the user's despite the marker on
   `clientVersion` is a separate channel: the manifest's `engineVersion`, for
   the Ruby half's own process. The Dang wrapper writes `dang.toml` through
   `sdk-helpers`, which merges the existing file and reports its errors.
+- dagger/dagger's release builds the two published gems with `libraries.dist`
+  at a pinned commit of this repository, and checks them with
+  `libraries.check`: a change to either reaches a release once dagger/dagger
+  pins it.
 - Types come from `#:` RBS annotations, parsed at generation into
   `sdk/entrypoint/signatures.json`; the DSL carries what a type cannot say.
 - No engine version checks in code. A feature that needs a newer engine is

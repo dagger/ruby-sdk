@@ -122,12 +122,12 @@ class RubySdk
       CORE: String
       VERSION: String
 
-      def self?.core: (Schema schema) -> Hash[String, String]
+      def self?.core: (Schema schema, ?version: String) -> Hash[String, String]
       def self?.type_files: (Render render, Array[json] types, String path) -> Hash[String, String]
       def self?.core_index: (Render render, Array[json] types, String digest) -> String
       def self?.core_index_rbs: () -> String
       def self?.nest: (String namespace, String body) -> String
-      def self?.gemspec: (String name, String summary, ?Array[String] dependencies) -> String
+      def self?.gemspec: (String name, String summary, ?Array[String] dependencies, ?version: String) -> String
       def self?.write: (Hash[String, String] files, String out) -> void
     end
 
@@ -178,6 +178,7 @@ class RubySdk
 
       def self?.run: (Array[String] argv) -> void
       def self?.core: (Array[String] args) -> void
+      def self?.release_core: (Array[String] args) -> void
       def self?.client: (Array[String] args) -> void
       def self?.roots: (Array[String] args) -> void
       def self?.read: (String path) -> untyped

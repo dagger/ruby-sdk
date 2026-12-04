@@ -29,6 +29,8 @@ The first release. It requires Dagger v1.0.0-beta.26 or later.
 - `ruby-sdk:steep`, a check that runs generation's refusals and Steep on every
   Ruby module of the workspace, and `ruby-sdk mod --path <module> steep` for
   one.
+- `libraries.dist` and `libraries.check`: the gems `dagger-sdk` and
+  `dagger-clients-core` that each Dagger release publishes to RubyGems.
 - Collections: `collection`, and the `keys:`, `get:` and `delta:` markers.
 - Gems outside a module's directory, named in its Gemfile, which the
   entrypoint's `sources` returns for the engine to load with the module.

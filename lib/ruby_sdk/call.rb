@@ -16,6 +16,7 @@ class RubySdk
       args = JSON.parse(request.fetch("args"))
       case request.fetch("function")
       when "findClientRoot" then sdk.find_client_root(ws: load(Core::Workspace, args.fetch("ws")))
+      when "librariesDist" then libraries_dist(sdk, args)
       when "steep" then sdk.steep(ws: load(Core::Workspace, args.fetch("ws")), path: args["path"])
       when "generateScope"
         clients = args.fetch("clients").map { load(Core::ModuleSource, it) }
@@ -23,6 +24,10 @@ class RubySdk
                            name: args.fetch("name"), clients:).id
       else raise Error, "ruby-sdk.dang calls no function #{request["function"].inspect}"
       end
+    end
+
+    def libraries_dist(sdk, args)
+      sdk.libraries_dist(version: args.fetch("version"), schema: load(Core::File, args.fetch("schema"))).id
     end
 
     def load(type, id) = type.new(Dagger::QueryBuilder.new.node(id, type.graphql_name))
