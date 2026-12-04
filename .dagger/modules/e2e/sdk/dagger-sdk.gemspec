@@ -11,5 +11,4 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
   spec.bindir = "exe"
   spec.executables = ["dagger-mod"]
-  spec.metadata["rubygems_mfa_required"] = "true"
 end
