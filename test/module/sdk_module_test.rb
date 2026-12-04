@@ -24,14 +24,14 @@ class SdkModuleTest < Minitest::Test
 
     assert_equal (ruby - ["librariesDist"] + %w[mod libraries]).sort, dang.scan(/^  pub (\w+)/).flatten.sort
     assert_equal %w[findClientRoot generateScope librariesDist steep], called.sort
-    assert_equal %w[template rubyVersion].sort, (ruby - called).sort
+    assert_equal %w[template rubyVersion generateLibraries].sort, (ruby - called).sort
     assert_match(/^  pub steep\(ws: Workspace!\): Void @check \{$/, dang)
     assert_match(/^  pub steep: Void \{$/, dang("mod.dang"))
   end
 
   def test_a_call_names_a_function_of_the_ruby_half
     request = { "moduleSource" => "src", "template" => "default", "rubyVersion" => "", "targetVersion" => "v1",
-                "function" => "nope", "args" => "{}" }
+                "generateLibraries" => false, "function" => "nope", "args" => "{}" }
 
     assert_raises(RubySdk::Error) { RubySdk::Call.run(request) }
   ensure

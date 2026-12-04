@@ -19,6 +19,11 @@ class RubySdk
     MARKER = ".dagger-generated".freeze
     EVAL_LINE = %(eval_gemfile "dagger.gemfile").freeze
     SDK_FILES = %w[dagger-sdk.gemspec LICENSE .dagger-generated lib/**/*.rb sig/**/*.rbs exe/*].freeze
+    LIBRARIES_VERSION = "0.0.1.pre.1".freeze
+    # The CORE_DIGEST of dagger-clients-core at LIBRARIES_VERSION, which each client checks at load.
+    LIBRARIES_CORE_DIGEST = "sha256:e84e0bfe95b1a4d3dcc177bbdb1f23859161816ded74793596242c0ce683ff9a".freeze
+    # The entrypoint the library renders runs sdk/exe/dagger-mod.
+    DAGGER_MOD = %(#!/usr/bin/env ruby\nload Gem.bin_path("dagger-sdk", "dagger-mod")\n).freeze
     GEMFILE = %(source "https://rubygems.org"\n\n#{EVAL_LINE}\n).freeze
     SIGNATURES = Dagger::Mod::Signatures::FILE
     DESCRIBE = %w[ruby -rbundler/setup sdk/exe/dagger-mod entrypoint --output /dagger/entrypoint].freeze
@@ -64,7 +69,8 @@ class RubySdk
       File.write("Gemfile.lock", locked.sub(/^(BUNDLED WITH\n\s+)\S+/) { "#{$1}#{Bundler::VERSION}" })
     RUBY
 
-    def initialize(ws:, is_module:, name:, clients:, sdk:, image:, target_version:, template: nil, ruby_version: "")
+    def initialize(ws:, is_module:, name:, clients:, sdk:, image:, target_version:, template: nil, ruby_version: "",
+                   generate_libraries: false)
       @ws = ws
       @path = Resources.clean(ws.cwd)
       @is_module = is_module
@@ -75,6 +81,7 @@ class RubySdk
       @target_version = target_version
       @template = template
       @ruby_version = ruby_version
+      @generate_libraries = generate_libraries
     end
 
     attr_reader :path
@@ -113,8 +120,10 @@ class RubySdk
     end
 
     def dagger_gemfile(members)
-      gems = self.class.path_gems(members.map(&:dir))
-      "#{Dagger::Mod::Build::HEADER}#{gems.map { |gem, dir| %(gem "#{gem}", path: "#{dir}"\n) }.join}"
+      gems = self.class.path_gems(members.map(&:dir), libraries: @generate_libraries)
+      published = @generate_libraries ? [] : %w[dagger-sdk dagger-clients-core] #: Array[String]
+      "#{Dagger::Mod::Build::HEADER}#{published.map { %(gem "#{it}", "#{LIBRARIES_VERSION}"\n) }.join}" \
+        "#{gems.map { |gem, dir| %(gem "#{gem}", path: "#{dir}"\n) }.join}"
     end
 
     # The kind a member's marker names, compared as a whole string without
@@ -173,14 +182,16 @@ class RubySdk
                    "carry: #{objections.join("; ")}"
     end
 
-    # The gems dagger.gemfile names, and the directories that hold them.
-    def self.path_gems(client_dirs)
-      [%w[dagger-sdk sdk], %w[dagger-clients-core clients/core], %w[dagger-clients-roots clients/roots]] +
+    # The path gems dagger.gemfile names, and the directories that hold them;
+    # libraries: the scope vendors dagger-sdk and dagger-clients-core.
+    def self.path_gems(client_dirs, libraries:)
+      vendored = libraries ? [%w[dagger-sdk sdk], %w[dagger-clients-core clients/core]] : [] #: Array[Array[String]]
+      vendored + [%w[dagger-clients-roots clients/roots]] +
         client_dirs.map { ["dagger-clients-#{it}", "clients/#{it}"] }
     end
 
-    def self.build_for(directory, image, name, client_dirs, resources: nil, path: ".")
-      gemspecs = path_gems(client_dirs).map { |gem, dir| "#{dir}/#{gem}.gemspec" }
+    def self.build_for(directory, image, name, client_dirs, libraries:, resources: nil, path: ".")
+      gemspecs = path_gems(client_dirs, libraries:).map { |gem, dir| "#{dir}/#{gem}.gemspec" }
       Dagger::Mod::Build.new(image: module_image(directory, image), module_name: name, gemspecs:,
                              outside: resources ? resources.directories : [],
                              outside_files: resources ? resources.files : [], module_path: path)
@@ -248,8 +259,8 @@ class RubySdk
     # Bundler reads the Gemfile at generation as at build: the gems it
     # resolves from sdk/ and clients/ must be the members, exactly. With a
     # subpath, scope is its context and the scope sits there.
-    def self.bundler(build, scope, lock, client_dirs, subpath: nil)
-      expected = path_gems(client_dirs).map { |gem, dir| "#{gem} #{dir}" }
+    def self.bundler(build, scope, lock, client_dirs, libraries:, subpath: nil)
+      expected = path_gems(client_dirs, libraries:).map { |gem, dir| "#{gem} #{dir}" }
       base = Core.core.container.from(address: build.image)
       container = build.env(frozen: false).reduce(base) { |ctr, (name, value)| ctr.with_env_variable(name:, value:) }
       container.with_env_variable(name: "BUNDLE_GEMFILE", value: "#{bundler_dir(subpath)}/Gemfile")
@@ -330,7 +341,10 @@ class RubySdk
 
     def at(relative) = @path == "." ? "/#{relative}" : "/#{@path}/#{relative}"
 
-    def stale_clients(existing, members) = self.class.client_dirs(existing) - members.map(&:dir)
+    def stale_clients(existing, members)
+      stale = self.class.client_dirs(existing) - members.map(&:dir)
+      @generate_libraries || self.class.kind(existing, "clients/core") != "core" ? stale : stale + ["core"]
+    end
 
     # A module scope with no manifest yet gets the template's files, each
     # only where the scope has none.
@@ -368,17 +382,33 @@ class RubySdk
     end
 
     def written(target, members)
-      target = target.with_new_directory(path: at("sdk"),
-                                         source: @sdk.directory(path: "sdk").filter(include: SDK_FILES))
       core = core_member
-      target = target.with_new_directory(path: at("clients/core"), source: core)
+      target = if @generate_libraries
+                 target.with_new_directory(path: at("sdk"),
+                                           source: @sdk.directory(path: "sdk").filter(include: SDK_FILES))
+                       .with_new_directory(path: at("clients/core"), source: core)
+               else
+                 sdk = @sdk.directory(path: "sdk").filter(include: [MARKER])
+                           .with_new_file(path: "exe/dagger-mod", contents: DAGGER_MOD)
+                 target.with_new_directory(path: at("sdk"), source: sdk)
+               end
       digest = core.file(path: "lib/dagger/clients/core.rb").contents[/CORE_DIGEST = "([^"]+)"/, 1] or
         raise Error, "the generated core carries no CORE_DIGEST"
+      check_published_core(digest, members)
       members.each do |member|
         target = target.with_new_directory(path: at("clients/#{member.dir}"), source: client_member(member, digest))
       end
       target.with_new_directory(path: at("clients/roots"), source: roots_member(members))
             .with_new_file(path: at("dagger.gemfile"), contents: dagger_gemfile(members))
+    end
+
+    def check_published_core(digest, members)
+      return if @generate_libraries || members.empty? || digest == LIBRARIES_CORE_DIGEST
+
+      raise Error, "#{@path}: the engine serves the core #{digest}, but dagger-clients-core #{LIBRARIES_VERSION} " \
+                   "is #{LIBRARIES_CORE_DIGEST}, so the scope's clients would not load; vendor the core with " \
+                   "generateLibraries = true under [sdks.ruby.scopes.\"#{@path}\".settings] in dagger.toml, " \
+                   "then run dagger generate again"
     end
 
     def stand_in
@@ -415,7 +445,7 @@ class RubySdk
       lock = @is_module || existing.exists(path: "Gemfile.lock")
       build = build(target, members)
       source, subpath = self.class.layout(target, @path, build, @resources)
-      checked = self.class.bundler(build, source, lock, members.map(&:dir), subpath:)
+      checked = self.class.bundler(build, source, lock, members.map(&:dir), libraries: @generate_libraries, subpath:)
       refused = self.class.bundler_refusal(@path, checked)
       raise Error, refused if refused
 
@@ -439,7 +469,7 @@ class RubySdk
 
     def build(target, members)
       self.class.build_for(target.directory(path: root), @image, @name, members.map(&:dir),
-                           resources: @resources, path: @path)
+                           libraries: @generate_libraries, resources: @resources, path: @path)
     end
 
     # The module's types are in its annotations, which only generation

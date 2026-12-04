@@ -71,7 +71,7 @@ class E2E
   end
 
   function "Without dagger generate, a new function is unknown to the CLI, and a changed signature, a missing " \
-           "client, a stripped clients/core or an edited Gemfile show Ruby's or Bundler's own error, then the hint " \
+           "client, a stripped clients/roots or an edited Gemfile show Ruby's or Bundler's own error, then the hint " \
            "to run dagger generate.", check: true
   #: (ws: Core::Workspace) -> void
   def missed_generation_check(ws:)
@@ -92,7 +92,7 @@ class E2E
         files.with_new_file(path: main, contents: renamed),
       "cannot load such file -- dagger/clients/other (LoadError)" =>
         files.with_new_file(path: main, contents: %(require "dagger/clients/other"\n#{source})),
-      "The path `/src/clients/core` does not exist." => files.without_directory(path: "#{APP}/clients/core"),
+      "The path `/src/clients/roots` does not exist." => files.without_directory(path: "#{APP}/clients/roots"),
       "* rainbow (= 3.1.1)" => with_gem
     }.each do |error, changed|
       failed = cli_failure(playground(ws, changed), PLAIN_PROGRESS, "-m", APP, "call", "greet", "--name", core.version)

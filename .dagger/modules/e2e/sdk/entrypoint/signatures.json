@@ -427,7 +427,7 @@
           "returns": "void"
         },
         "generate_scope_existing_check": {
-          "line": 98,
+          "line": 101,
           "params": [
             {
               "name": "ws",
@@ -437,7 +437,7 @@
           "returns": "void"
         },
         "generate_scope_clients_check": {
-          "line": 116,
+          "line": 119,
           "params": [
             {
               "name": "ws",
@@ -447,7 +447,7 @@
           "returns": "void"
         },
         "generate_scope_pins_check": {
-          "line": 162,
+          "line": 166,
           "params": [
             {
               "name": "ws",
@@ -457,7 +457,7 @@
           "returns": "void"
         },
         "generate_scope_plain_check": {
-          "line": 186,
+          "line": 190,
           "params": [
             {
               "name": "ws",
@@ -467,7 +467,7 @@
           "returns": "void"
         },
         "generate_scope_user_content_check": {
-          "line": 221,
+          "line": 225,
           "params": [
             {
               "name": "ws",
@@ -477,7 +477,7 @@
           "returns": "void"
         },
         "generate_skips_existing_files_check": {
-          "line": 241,
+          "line": 245,
           "params": [
             {
               "name": "ws",
@@ -487,7 +487,7 @@
           "returns": "void"
         },
         "vendoring_check": {
-          "line": 260,
+          "line": 265,
           "params": [
             {
               "name": "ws",
@@ -497,7 +497,7 @@
           "returns": "void"
         },
         "manifest_check": {
-          "line": 279,
+          "line": 287,
           "params": [
             {
               "name": "ws",
@@ -507,7 +507,7 @@
           "returns": "void"
         },
         "refusals_check": {
-          "line": 313,
+          "line": 321,
           "params": [
             {
               "name": "ws",

@@ -27,8 +27,8 @@ class E2E
     {
       "#{LOOKUP}/nested" => LOOKUP,
       LOOKUP => LOOKUP,
-      "#{LOOKUP}/sdk/lib/dagger" => LOOKUP,
-      "#{PLAIN}/clients/core/lib" => PLAIN,
+      "#{LOOKUP}/sdk/entrypoint" => LOOKUP,
+      "#{PLAIN}/clients/roots/lib" => PLAIN,
       "sdk/lib/dagger/mod" => ".",
       "." => "."
     }.each do |cwd, want|
@@ -52,10 +52,9 @@ class E2E
 
     check(generated.cwd == scoped.with_workdir(path: scope).cwd, "generateScope changed the workspace cwd")
     %w[dagger-module.toml Gemfile Gemfile.lock dagger.gemfile .gitignore .gitattributes Steepfile lib/scope_init.rb
-       sdk/.dagger-generated sdk/dagger-sdk.gemspec sdk/exe/dagger-mod sdk/entrypoint/main.dang
+       sdk/.dagger-generated sdk/exe/dagger-mod sdk/entrypoint/main.dang
        sdk/entrypoint/dang.toml sdk/entrypoint/types.dang sdk/entrypoint/build.dang sdk/entrypoint/signatures.json
-       sdk/entrypoint/module.rbs clients/core/.dagger-generated
-       clients/core/lib/dagger/clients/core.rb clients/roots/.dagger-generated
+       sdk/entrypoint/module.rbs clients/roots/.dagger-generated
        clients/roots/dagger-clients-roots.gemspec clients/roots/lib/dagger/clients/roots.rb
        clients/roots/sig/dagger/clients/roots.rbs].each do |path|
       check_includes(changes.added_paths, "#{scope}/#{path}", "initialising did not add #{path}")
@@ -75,8 +74,12 @@ class E2E
     end
     check_excludes(source, "{{", "the template left a placeholder")
     check_includes(root.file(path: "Gemfile").contents, EVAL_LINE, "the new Gemfile does not evaluate dagger.gemfile")
-    check_includes(root.file(path: "clients/core/lib/dagger/clients/core/workspace.rb").contents, "def cwd",
-                   "core lacks Workspace#cwd, so it is not the engine's current view")
+    check(!root.exists(path: "clients/core"), "a new module vendors the core client")
+    version = libraries_version(ws)
+    %w[dagger-sdk dagger-clients-core].each do |gem|
+      check_includes(root.file(path: "dagger.gemfile").contents, %(gem "#{gem}", "#{version}"\n), "dagger.gemfile")
+      check_includes(root.file(path: "Gemfile.lock").contents, "    #{gem} (#{version})\n", "the lock")
+    end
     check(!root.exists(path: ".ruby-version"), "a .ruby-version was written without the setting")
 
     configured_scope = "#{OUT}/scope-init-configured"
@@ -139,7 +142,8 @@ class E2E
     check_includes(root.file(path: "Gemfile.lock").contents, "dagger-clients-dep", "the lock misses the client")
     check(root.file(path: "clients/dep/.dagger-generated").contents == "client", "the member is not marked a client")
     target = root.file(path: "clients/dep/lib/dagger/clients/dep/target.rb").contents
-    [%(NAME = "dep"), %(REF = "/#{DEP}"), "PIN = nil", %(CORE_DIGEST = "#{core_digest(root)}")].each do |want|
+    digest = ws.file(path: "/lib/ruby_sdk/scope.rb").contents[/LIBRARIES_CORE_DIGEST = "([^"]+)"/, 1]
+    [%(NAME = "dep"), %(REF = "/#{DEP}"), "PIN = nil", %(CORE_DIGEST = "#{digest}")].each do |want|
       check_includes(target, want, "the client's target")
     end
     check_includes(root.file(path: "clients/dep/lib/dagger/clients/dep.rb").contents, "def self.dep(",
@@ -191,7 +195,7 @@ class E2E
 
     empty = generate(bare, scope, is_module: false).directory(path: "/#{scope}")
     check(empty.file(path: "sdk/.dagger-generated").contents == "sdk", "sdk/ is not marked as the SDK's")
-    check(empty.file(path: "clients/core/.dagger-generated").contents == "core", "clients/core is not marked as core")
+    check(!empty.exists(path: "clients/core"), "a scope without a module vendors the core client")
     check_includes(empty.file(path: "Gemfile").contents, EVAL_LINE, "the new Gemfile does not evaluate dagger.gemfile")
     %w[dagger-module.toml sdk/entrypoint Gemfile.lock lib].each do |path|
       check(!empty.exists(path:), "a scope without a module got #{path}")
@@ -202,7 +206,7 @@ class E2E
                    "dagger.gemfile does not load the client")
     module_scope = generate(ws, APP, name: "app", clients: [client]).directory(path: "/#{APP}")
     check(empty.file(path: "clients/roots/.dagger-generated").contents == "roots", "clients/roots is not marked")
-    %w[clients/dep clients/core clients/roots].each do |member|
+    %w[clients/dep clients/roots].each do |member|
       difference = plain.directory(path: member).changes(from: module_scope.directory(path: member))
       check(difference.is_empty,
             "#{member} differs between a scope without a module and a module: #{paths(difference)}")
@@ -254,12 +258,16 @@ class E2E
     check_includes(changes.added_paths, "#{scope}/.gitignore", "the template's missing file was not added")
   end
 
-  function "A scope vendors the library alone: lib/, sig/, exe/, the gemspec and LICENSE, and in a module the " \
-           "entrypoint; never tests, the generator or development files.", check: true
+  function "sdk/ holds its marker, exe/ and in a module the entrypoint; with generateLibraries, it vendors the " \
+           "library alone: lib/, sig/, exe/, the gemspec and LICENSE; never tests, the generator or development " \
+           "files.", check: true
   #: (ws: Core::Workspace) -> void
   def vendoring_check(ws:)
     ws = fixtures(ws)
-    vendored = generate(ws, APP, name: "app").directory(path: "/#{APP}/sdk")
+    published = generate(ws, APP, name: "app").directory(path: "/#{APP}/sdk")
+    check(published.entries.sort == %w[.dagger-generated entrypoint/ exe/], "sdk/ holds #{published.entries}")
+    check(published.directory(path: "exe").entries == ["dagger-mod"], "sdk/exe holds more than dagger-mod")
+    vendored = generate(ws, APP, name: "app", with: sdk(generate_libraries: true)).directory(path: "/#{APP}/sdk")
     entries = vendored.entries.sort
     want = %w[.dagger-generated LICENSE dagger-sdk.gemspec entrypoint/ exe/ lib/ sig/]
     check(entries == want, "sdk/ holds #{entries}, not #{want}")

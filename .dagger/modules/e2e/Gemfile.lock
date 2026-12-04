@@ -1,10 +1,4 @@
 PATH
-  remote: clients/core
-  specs:
-    dagger-clients-core (0.0.0)
-      dagger-sdk
-
-PATH
   remote: clients/roots
   specs:
     dagger-clients-roots (0.0.0)
@@ -18,30 +12,28 @@ PATH
       dagger-clients-core
       dagger-sdk
 
-PATH
-  remote: sdk
-  specs:
-    dagger-sdk (0.0.0)
-
 GEM
   remote: https://rubygems.org/
   specs:
+    dagger-clients-core (0.0.1.pre.1)
+      dagger-sdk (= 0.0.1.pre.1)
+    dagger-sdk (0.0.1.pre.1)
 
 PLATFORMS
   ruby
   x86_64-linux
 
 DEPENDENCIES
-  dagger-clients-core!
+  dagger-clients-core (= 0.0.1.pre.1)
   dagger-clients-roots!
   dagger-clients-ruby_sdk!
-  dagger-sdk!
+  dagger-sdk (= 0.0.1.pre.1)
 
 CHECKSUMS
-  dagger-clients-core (0.0.0)
+  dagger-clients-core (0.0.1.pre.1) sha256=de437ad1272f4daa8d47d5605500bac4da7bcc5993a1cf3600e6d7b0f64f0d09
   dagger-clients-roots (0.0.0)
   dagger-clients-ruby_sdk (0.0.0)
-  dagger-sdk (0.0.0)
+  dagger-sdk (0.0.1.pre.1) sha256=f8d962a3eac05fbb2c3f0962dffa5ef3091abf6a31158713cc93fa8088244093
 
 BUNDLED WITH
   4.0.20
