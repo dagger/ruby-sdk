@@ -54,7 +54,7 @@ type ModuleTypes {
         )
         .withFunction(
           function("vendoring_check", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("A scope vendors the library alone: lib/, sig/, exe/, the gemspec and LICENSE, and in a module the entrypoint; never tests, the generator or development files.")
+            .withDescription("sdk/ holds its marker, exe/ and in a module the entrypoint; with generateLibraries, it vendors the library alone: lib/, sig/, exe/, the gemspec and LICENSE; never tests, the generator or development files.")
             .withCheck
             .withArg("ws", typeDef.withObject("Workspace"))
         )
@@ -96,7 +96,7 @@ type ModuleTypes {
         )
         .withFunction(
           function("missed_generation_check", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("Without dagger generate, a new function is unknown to the CLI, and a changed signature, a missing client, a stripped clients/core or an edited Gemfile show Ruby's or Bundler's own error, then the hint to run dagger generate.")
+            .withDescription("Without dagger generate, a new function is unknown to the CLI, and a changed signature, a missing client, a stripped clients/roots or an edited Gemfile show Ruby's or Bundler's own error, then the hint to run dagger generate.")
             .withCheck
             .withArg("ws", typeDef.withObject("Workspace"))
         )

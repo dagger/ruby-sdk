@@ -20,8 +20,9 @@ module Dagger
       # The Ruby SDK: creates and regenerates Ruby modules and the clients they and plain programs use, and checks the modules with Steep.
       # @param template The starter of a new module: default or empty.
       # @param ruby_version Written to .ruby-version; the module then builds on the ruby:<version> image.
-      def self.ruby_sdk(template: nil, ruby_version: nil, session: nil)
-        RubySDK.new(::Dagger::Client.root(TARGET, "rubySdk", { template:, rubyVersion: ruby_version }, session:))
+      # @param generate_libraries Vendor the library into sdk/ and generate the core client into clients/core, instead of installing dagger-sdk and dagger-clients-core from RubyGems.
+      def self.ruby_sdk(template: nil, ruby_version: nil, generate_libraries: nil, session: nil)
+        RubySDK.new(::Dagger::Client.root(TARGET, "rubySdk", { template:, rubyVersion: ruby_version, generateLibraries: generate_libraries }, session:))
       end
     end
   end
