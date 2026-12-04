@@ -117,14 +117,14 @@ main class among the module's classes by the module's name, in any casing, so
 <scope>/
   Gemfile              yours; evaluates dagger.gemfile
   Gemfile.lock         a module always has one, written by its image's Bundler
-  dagger.gemfile       generated: one path gem per member
+  dagger.gemfile       generated: the libraries from RubyGems, one path gem per
+                       member
   .ruby-version        yours, optional
   Steepfile            yours, from the template
   lib/                 yours
-  sdk/                 generated: the dagger-sdk gem, and a module's entrypoint,
+  sdk/                 generated: exe/dagger-mod, and a module's entrypoint,
                        signatures read from its annotations, module.rbs, and
                        dang.toml, which you may add settings to
-  clients/core/        generated: the core API
   clients/roots/       generated: core and each client as private methods
   clients/<name>/      generated: one per declared client
   dagger-module.toml   generated, modules only: name and [entrypoint]
@@ -350,8 +350,9 @@ bundle install
 bundle exec steep check
 ```
 
-Steep reads `lib/` and its annotations, and checks them against `sdk/sig`
-(the SDK), `clients/` (each client's signatures) and
+Steep reads `lib/` and its annotations, and checks them against the
+signatures of the `dagger-sdk` and `dagger-clients-core` gems, `clients/`
+(each client's signatures) and
 `sdk/entrypoint/module.rbs`, which `dagger generate` writes: the readers and
 initializer of each object's fields and the constants of each enum's members,
 which `field` and `member` define when the file loads. So a function body
@@ -588,9 +589,32 @@ fails with its message only.
 ## Versioning
 
 The SDK is released by this repository's tags, which `dagger module install`
-takes, and `CHANGELOG.md` records each release. A scope vendors the library
-and its clients as path gems at `dagger generate`, so a module runs the SDK it
-was generated with until it is generated again.
+takes, and `CHANGELOG.md` records each release. `dagger generate` pins the
+library and the core client to one exact version and vendors the clients as
+path gems, so a module runs the SDK it was generated with until it is
+generated again.
+
+A scope installs `dagger-sdk` and `dagger-clients-core` from RubyGems at
+exactly the version of the Dagger release the SDK targets, `1.0.0.beta.32`
+(`LIBRARIES_VERSION` in `lib/ruby_sdk/scope.rb`). `dagger.gemfile` names both
+gems at that version.
+`sdk/` keeps its marker, `exe/dagger-mod`, which loads the gem's own, and a
+module's entrypoint. `dagger generate` deletes a vendored `clients/core/` and
+the vendored library. A module's first call downloads the gems from RubyGems;
+later calls replay the cached install. The setting `generateLibraries` vendors
+the library and the core client as before: this repository's own scope `.`
+uses it. Generation refuses a scope with clients when the engine serves
+another core than the published one, and names that setting.
+
+Known limitations:
+
+- Generation writes a module's `build.dang`, `signatures.json`, and the
+  `main.dang` of a module that reads files outside its directory with this
+  checkout's `sdk/`, while the module runs the published gem. A change to
+  `sdk/lib/dagger/mod` mixes two library versions until it is published.
+- A module generated before keeps its `Steepfile`: replace `"sdk/sig"` there
+  with `library "dagger-sdk", "dagger-clients-core"` and add
+  `ignore_signature "clients/core"`.
 
 Each Dagger release also publishes two gems to RubyGems, for a Ruby program
 that does not use this SDK's generation:
@@ -613,8 +637,8 @@ puts Dagger::Clients::Core.core.container.from(address: "alpine").with_exec(args
 ```
 
 The unrelated gem `dagger` also provides `require "dagger"`: do not install it
-beside these gems. A scope with a generated `sdk/` already has both gems as
-path gems: do not add them to its Gemfile.
+beside these gems. A scope's `dagger.gemfile` already pins both gems to
+an exact version: do not add them to its Gemfile.
 
 ## Contributing
 

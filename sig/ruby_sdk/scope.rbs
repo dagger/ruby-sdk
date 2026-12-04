@@ -7,6 +7,9 @@ class RubySdk
     MARKER: String
     EVAL_LINE: String
     SDK_FILES: Array[String]
+    LIBRARIES_VERSION: String
+    LIBRARIES_CORE_DIGEST: String
+    DAGGER_MOD: String
     GEMFILE: String
     SIGNATURES: String
     DESCRIBE: Array[String]
@@ -35,6 +38,7 @@ class RubySdk
     @target_version: String
     @template: String?
     @ruby_version: String
+    @generate_libraries: bool
     @resources: Resources
 
     def self.kind: (directory existing, String dir) -> String
@@ -46,15 +50,15 @@ class RubySdk
                             Hash[String, Dagger::Clients::Core::File] schemas, Array[String] args) -> directory
     def self.check_members: (String path, directory existing, Array[String] client_dirs) -> void
     def self.check_manifest: (String path, directory existing) -> void
-    def self.path_gems: (Array[String] client_dirs) -> Array[Array[String]]
-    def self.build_for: (directory directory, String image, String name, Array[String] client_dirs,
+    def self.path_gems: (Array[String] client_dirs, libraries: bool) -> Array[Array[String]]
+    def self.build_for: (directory directory, String image, String name, Array[String] client_dirs, libraries: bool,
                          ?resources: Resources?, ?path: String) -> Dagger::Mod::Build
     def self.resources: (workspace ws, String path) -> Resources
     def self.check_resources_engine: (String path, Resources resources) -> void
     def self.context: (workspace ws, String path, directory scope, Resources resources) -> directory
     def self.layout: (workspace ws, String path, Dagger::Mod::Build build, Resources? resources)
                    -> [directory, String?]
-    def self.bundler: (Dagger::Mod::Build build, directory scope, bool lock, Array[String] client_dirs,
+    def self.bundler: (Dagger::Mod::Build build, directory scope, bool lock, Array[String] client_dirs, libraries: bool,
                        ?subpath: String?) -> Dagger::Clients::Core::Container
     def self.bundler_dir: (String? subpath) -> String
     def self.bundler_refusal: (String path, Dagger::Clients::Core::Container checked) -> String?
@@ -65,7 +69,8 @@ class RubySdk
     def self.describe_refusal: (String path, Dagger::Clients::Core::Container described) -> String?
 
     def initialize: (ws: workspace, is_module: bool, name: String, clients: Array[Dagger::Clients::Core::ModuleSource],
-                     sdk: directory, image: String, target_version: String, ?template: String?, ?ruby_version: String) -> void
+                     sdk: directory, image: String, target_version: String, ?template: String?, ?ruby_version: String,
+                     ?generate_libraries: bool) -> void
     def generated: () -> workspace
     def client_members: () -> Array[Member]
     def dagger_gemfile: (Array[Member] members) -> String
@@ -80,6 +85,7 @@ class RubySdk
     def template_files: () -> Hash[String, String]
     def walk: (directory directory, ?String prefix) -> Array[String]
     def written: (workspace target, Array[Member] members) -> workspace
+    def check_published_core: (String digest, Array[Member] members) -> void
     def stand_in: () -> Dagger::Clients::Core::ModuleSource
     def core_member: () -> directory
     def client_member: (Member member, String digest) -> directory
