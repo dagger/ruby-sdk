@@ -161,7 +161,7 @@ dang = "2.1"
 
 [imports]
   [imports.Dagger]
-    dagger = "v1.0.0-beta.31"
+    dagger = "v1.0.0-beta.32"
 ```
 
 The module's `DAGGER_CLIENT_VERSION`, its entrypoint's declaration and its
@@ -600,10 +600,10 @@ that does not use this SDK's generation:
   requires `dagger-sdk` at exactly the same version.
 
 A Dagger version maps to a gem version with each `-` replaced by `.`:
-v1.0.0-beta.31 is `1.0.0.beta.31`.
+v1.0.0-beta.32 is `1.0.0.beta.32`.
 
 ```ruby
-gem "dagger-clients-core", "1.0.0.beta.31"
+gem "dagger-clients-core", "1.0.0.beta.32"
 ```
 
 ```ruby
