@@ -47,7 +47,9 @@ class E2E
 
     def core = Core.core
 
-    def sdk(template: nil, ruby_version: nil) = Dagger::Clients::RubySdk.ruby_sdk(template:, ruby_version:)
+    def sdk(template: nil, ruby_version: nil, generate_libraries: nil)
+      Dagger::Clients::RubySdk.ruby_sdk(template:, ruby_version:, generate_libraries:)
+    end
 
     def generate(ws, scope, is_module: true, name: "", clients: [], with: sdk)
       with.generate_scope(ws: ws.with_workdir(path: scope), is_module:, name:, clients:)
@@ -71,6 +73,8 @@ class E2E
     def changed(after, before) = after.with_workdir(path: ".").changes(from: before.with_workdir(path: "."))
 
     def target_version(ws) = ws.file(path: "/ruby-sdk.dang").contents[/let targetVersion: String! = "([^"]+)"/, 1]
+
+    def libraries_version(ws) = ws.file(path: "/lib/ruby_sdk/scope.rb").contents[/LIBRARIES_VERSION = "([^"]+)"/, 1]
 
     def manifest(name) = %(name = "#{name}"\n\n[entrypoint]\nkind = "dang"\nsource = "./sdk/entrypoint"\n)
 

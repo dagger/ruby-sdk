@@ -19,6 +19,11 @@ module Dagger
           @query.select("rubyVersion").execute
         end
 
+        # Vendor the library into sdk/ and generate the core client into clients/core, instead of installing dagger-sdk and dagger-clients-core from RubyGems.
+        def generate_libraries
+          @query.select("generateLibraries").execute
+        end
+
         # The scope that contains the workspace cwd: the directory of the nearest Gemfile.
         def find_client_root(ws:)
           @query.select("findClientRoot", ws:).execute(allow_nil: true)

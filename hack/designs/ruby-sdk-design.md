@@ -23,8 +23,8 @@ graph LR
   end
   subgraph scope["A Ruby module"]
     lib["lib/: the user's code"]
-    vsdk["sdk/: vendored dagger-sdk, sdk/entrypoint/"]
-    clients["clients/core, clients/roots, clients/name"]
+    vsdk["sdk/: exe/dagger-mod, sdk/entrypoint/"]
+    clients["clients/roots, clients/name"]
     manifest["dagger-module.toml"]
   end
   dang --> gen
@@ -57,7 +57,7 @@ sequenceDiagram
   participant I as Module image
   E->>S: generateScope(ws, isModule, name, clients)
   S->>S: refuse what generation cannot carry (members, manifest, gems outside)
-  S->>S: write sdk/, clients/core, clients/roots, clients/name, dagger.gemfile
+  S->>S: write sdk/, clients/roots, clients/name, dagger.gemfile
   S->>I: Bundler on the Gemfile: lock, check the SDK's gems
   S->>I: install, then dagger-mod entrypoint: describe the module
   I-->>S: types.dang, main.dang, module.rbs, signatures.json
@@ -79,9 +79,14 @@ sequenceDiagram
   A directory where a member goes without the marker is the user's: generation
   refuses to write over it and never deletes it. The user's `Gemfile` gets one
   line, `eval_gemfile "dagger.gemfile"`.
-- The members are path gems: `dagger-sdk` (`sdk/`), `dagger-clients-core`,
-  `dagger-clients-roots`, and one `dagger-clients-<name>` per client. Nothing
-  is published to RubyGems; a scope vendors what it runs.
+- `dagger.gemfile` names `dagger-sdk` and `dagger-clients-core` from RubyGems
+  at exactly `LIBRARIES_VERSION` (`lib/ruby_sdk/scope.rb`), and the members as
+  path gems: `dagger-clients-roots`, and one `dagger-clients-<name>` per
+  client. With the `generateLibraries` setting, a scope vendors `dagger-sdk`
+  in `sdk/` and generates `dagger-clients-core` in `clients/core/` instead.
+  Generation refuses a scope with clients when the engine serves another core
+  than the published one, since each client checks the core's `CORE_DIGEST`
+  at load.
 - Bundler runs in the image the module builds on, so the lock is the one its
   build uses. A Bundler other than the lock's restarts and drops
   `-rbundler/setup`, so generation writes the image's own Bundler version.
@@ -333,7 +338,7 @@ own CLI. The README lists the known engine limitations.
 | Generation at `dagger generate` only, committed | a module runs without the SDK module, and a call runs no codegen | generating at call time |
 | Manifest v2 with a Dang entrypoint | the engine's direction; the entrypoint is plain Dang the SDK renders | the runtime SDK protocol |
 | Types in RBS annotations | one notation for the API and for Steep | a Ruby DSL for types, which Steep cannot read |
-| Vendored path gems | a module carries what it runs; nothing to publish before the API settles | RubyGems releases |
+| The library and the core from RubyGems at one exact version, clients as path gems | a module pins what it runs and carries only what is its own | vendoring the library and the core in every scope, kept as `generateLibraries` |
 | No engine version gate | a custom engine must run the SDK; features are checked by schema | a version floor |
 | The SDK module in Dang | it needs no generated entrypoint, so the SDK never generates itself | a manifest-v2 Ruby SDK module |
 | Gems outside a module from the Gemfile | Bundler already names them; the entrypoint's `sources` returns them | an `include` list in the manifest |

@@ -12,18 +12,22 @@ class RubySdk
     def run(request)
       Dagger::Mod.module_source_id = request.fetch("moduleSource")
       sdk = RubySdk.new(template: request.fetch("template"), ruby_version: request.fetch("rubyVersion"),
-                        target_version: request.fetch("targetVersion"))
+                        target_version: request.fetch("targetVersion"),
+                        generate_libraries: request.fetch("generateLibraries"))
       args = JSON.parse(request.fetch("args"))
       case request.fetch("function")
       when "findClientRoot" then sdk.find_client_root(ws: load(Core::Workspace, args.fetch("ws")))
       when "librariesDist" then libraries_dist(sdk, args)
       when "steep" then sdk.steep(ws: load(Core::Workspace, args.fetch("ws")), path: args["path"])
-      when "generateScope"
-        clients = args.fetch("clients").map { load(Core::ModuleSource, it) }
-        sdk.generate_scope(ws: load(Core::Workspace, args.fetch("ws")), is_module: args.fetch("isModule"),
-                           name: args.fetch("name"), clients:).id
+      when "generateScope" then generate_scope(sdk, args)
       else raise Error, "ruby-sdk.dang calls no function #{request["function"].inspect}"
       end
+    end
+
+    def generate_scope(sdk, args)
+      clients = args.fetch("clients").map { load(Core::ModuleSource, it) }
+      sdk.generate_scope(ws: load(Core::Workspace, args.fetch("ws")), is_module: args.fetch("isModule"),
+                         name: args.fetch("name"), clients:).id
     end
 
     def libraries_dist(sdk, args)

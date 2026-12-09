@@ -15,7 +15,7 @@ or a plain project.
 | --- | --- |
 | `ruby-sdk.dang`, `ruby-half.dang`, `mod.dang`, `libraries.dang` | The SDK module: a thin Dang wrapper (`[runtime] source = "dang"` in `dagger-module.toml`). `ruby-sdk.dang` declares the API; `ruby-half.dang` runs `lib/ruby_sdk.rb` in an exec on the pinned image; `libraries.dang` builds the gems a Dagger release publishes |
 | `lib/ruby_sdk/` | Generation (`scope.rb`), the Steep check (`steep.rb`), annotation parsing (`signatures.rb`), gems outside a module (`resources.rb`), the client generator (`codegen/`) |
-| `sdk/` | The `dagger-sdk` gem that every scope vendors: sessions, the query builder, and `Dagger::Mod`, the module runtime that also renders `main.dang`, `types.dang` and `build.dang` |
+| `sdk/` | The `dagger-sdk` gem, which a scope installs from RubyGems or, with `generateLibraries`, vendors: sessions, the query builder, and `Dagger::Mod`, the module runtime that also renders `main.dang`, `types.dang` and `build.dang` |
 | `clients/` | The SDK module's own generated core and roots clients, from the plain scope `.` |
 | `templates/` | What `dagger module init ruby` writes: `default` and `empty` |
 | `images/ruby/Dockerfile` | The pinned Ruby image that modules build on |
@@ -129,8 +129,10 @@ A module's `sdk/entrypoint/dang.toml` is the user's despite the marker on
   detected by its schema, as `CurrentModule.contextDirectory` is.
 - A passing `dagger check ruby-sdk:steep` means `dagger generate` accepts the
   module: the Steep check runs generation's own refusals, the same methods of
-  `RubySdk::Scope`. The exception is an sdk-helpers error on
-  `sdk/entrypoint/dang.toml`, which the check does not read.
+  `RubySdk::Scope`. The exceptions are an sdk-helpers error on
+  `sdk/entrypoint/dang.toml`, which the check does not read, and the refusal
+  of a scope with clients when the engine serves another core than the
+  published `dagger-clients-core`, which only generation reads.
 - The entrypoint contract: `types` returns the literal typedefs; `call` runs
   `dagger-mod call` with the request on stdin and declares a nullable
   `callDigest`, which it sets as `DAGGER_MODULE_CALL_DIGEST` on that exec

@@ -13,8 +13,8 @@ class E2E
 
     path = ".dagger/modules/sdk-smoke"
     initialized = cli(listed, "module", "init", "ruby", "-y", "--name", "sdk-smoke", "--path", path)
-    %w[dagger-module.toml Gemfile Gemfile.lock dagger.gemfile lib/sdk_smoke.rb sdk/dagger-sdk.gemspec
-       sdk/entrypoint/main.dang clients/core/lib/dagger/clients/core.rb].each do |file|
+    %w[dagger-module.toml Gemfile Gemfile.lock dagger.gemfile lib/sdk_smoke.rb sdk/exe/dagger-mod
+       sdk/entrypoint/main.dang clients/roots/lib/dagger/clients/roots.rb].each do |file|
       check(exists_in(initialized, "#{path}/#{file}"), "dagger module init did not write #{file}")
     end
     check(!exists_in(initialized, "#{path}/dagger.json"), "dagger module init wrote a dagger.json")

@@ -103,10 +103,11 @@ class RubySdk
       client_dirs = Scope.client_dirs(dir)
       name = PerfectTOML.parse(dir.file(path: Manifest::FILE).contents).fetch("name", "").to_s
       resources, resources_refusal = resources_of(root)
-      build = Scope.build_for(dir, @image, name, client_dirs, resources:, path: root)
+      libraries = Scope.kind(dir, "clients/core") == "core"
+      build = Scope.build_for(dir, @image, name, client_dirs, libraries:, resources:, path: root)
       source, subpath = Scope.layout(@root_ws, root, build, resources)
       refusals = [scope_refusal(root, dir, client_dirs), resources_refusal,
-                  Scope.bundler_refusal(root, Scope.bundler(build, source, false, client_dirs, subpath:)),
+                  Scope.bundler_refusal(root, Scope.bundler(build, source, false, client_dirs, libraries:, subpath:)),
                   lock_refusal(root, dir, resources)].compact
       checked(root, dir, build, refusals, [source, subpath])
     end

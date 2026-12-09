@@ -21,8 +21,7 @@ class E2E
     DECOYS.each do |what, decoys|
       made = installed_by_git_ref(ws, server, decoys).directory(path: INSTALLED)
       check(made.exists(path: "hello/dagger-module.toml"), "#{what}: no module was made")
-      check(same_files?(made.directory(path: "hello/sdk/lib"), ws.directory(path: "/sdk/lib")),
-            "#{what}: the generated sdk/ is not the SDK's own")
+      check(!made.exists(path: "hello/sdk/lib"), "#{what}: the generated sdk/ vendors a library")
       check_includes(made.file(path: "hello/lib/hello.rb").contents, "class Hello",
                      "#{what}: the module is not the SDK's own template")
     end

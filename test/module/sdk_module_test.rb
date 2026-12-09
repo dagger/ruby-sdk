@@ -24,14 +24,14 @@ class SdkModuleTest < Minitest::Test
 
     assert_equal (ruby - ["librariesDist"] + %w[mod libraries]).sort, dang.scan(/^  pub (\w+)/).flatten.sort
     assert_equal %w[findClientRoot generateScope librariesDist steep], called.sort
-    assert_equal %w[template rubyVersion].sort, (ruby - called).sort
+    assert_equal %w[template rubyVersion generateLibraries].sort, (ruby - called).sort
     assert_match(/^  pub steep\(ws: Workspace!\): Void @check \{$/, dang)
     assert_match(/^  pub steep: Void \{$/, dang("mod.dang"))
   end
 
   def test_a_call_names_a_function_of_the_ruby_half
     request = { "moduleSource" => "src", "template" => "default", "rubyVersion" => "", "targetVersion" => "v1",
-                "function" => "nope", "args" => "{}" }
+                "generateLibraries" => false, "function" => "nope", "args" => "{}" }
 
     assert_raises(RubySdk::Error) { RubySdk::Call.run(request) }
   ensure
@@ -41,7 +41,7 @@ class SdkModuleTest < Minitest::Test
   def test_the_manifest_is_a_dang_module_on_a_pinned_api
     assert_match(/^\[runtime\]\nsource = "dang"\n/, manifest)
     refute_match(/^\[entrypoint\]/, manifest)
-    assert_match(/^engineVersion = "v1\.0\.0-beta\.31"$/, manifest)
+    assert_match(/^engineVersion = "v1\.0\.0-beta\.32"$/, manifest)
   end
 
   # The Ruby half's nested client would otherwise see the engine's API, not the

@@ -18,6 +18,11 @@ type RubyHalf {
   pub targetVersion: String!
 
   """
+  Whether a scope vendors the library and its core client, as the SDK's setting gives it.
+  """
+  pub generateLibraries: Boolean!
+
+  """
   Run one function of the Ruby half, its arguments as JSON with objects by ID; its result as JSON.
   """
   pub call(fnName: String!, fnArgs: String!): String! {
@@ -25,6 +30,7 @@ type RubyHalf {
       template: template,
       rubyVersion: rubyVersion,
       targetVersion: targetVersion,
+      generateLibraries: generateLibraries,
       function: fnName,
       args: fnArgs,
       moduleSource: currentModule.source.id,
@@ -40,7 +46,7 @@ type RubyHalf {
   }
 
   # The manifest's engineVersion, which a unit test keeps it equal to.
-  let clientVersion: String! = "v1.0.0-beta.31"
+  let clientVersion: String! = "v1.0.0-beta.32"
 
   # The gems install from the Gemfiles and gemspecs alone, by content, before
   # the rest of the source arrives. Not frozen: after an edit to the Gemfile,

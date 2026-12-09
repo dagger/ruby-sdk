@@ -4,11 +4,13 @@ class RubySdk
   @template: String
   @ruby_version: String
   @target_version: String
+  @generate_libraries: bool
 
   attr_reader template: String
   attr_reader ruby_version: String
+  attr_reader generate_libraries: bool
 
-  def initialize: (template: String, ruby_version: String, target_version: String) -> void
+  def initialize: (template: String, ruby_version: String, target_version: String, generate_libraries: bool) -> void
   def find_client_root: (ws: Dagger::Clients::Core::Workspace) -> String?
   def steep: (ws: Dagger::Clients::Core::Workspace, ?path: String?) -> nil
   def generate_scope: (ws: Dagger::Clients::Core::Workspace, is_module: bool, name: String,
@@ -27,6 +29,7 @@ class RubySdk
     Core: singleton(Dagger::Clients::Core)
 
     def self?.run: (Hash[String, untyped] request) -> untyped
+    def self?.generate_scope: (RubySdk sdk, Hash[String, untyped] args) -> String
     def self?.libraries_dist: (RubySdk sdk, Hash[String, untyped] args) -> String
     def self?.load: (singleton(Dagger::Type) type, String id) -> untyped
   end

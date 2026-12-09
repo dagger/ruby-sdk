@@ -8,6 +8,7 @@ module Dagger
         def self.graphql_name: () -> ::String
         def template: () -> ::String
         def ruby_version: () -> ::String
+        def generate_libraries: () -> bool
         def find_client_root: (ws: ::Dagger::Clients::Core::Workspace) -> ::String?
         def generate_scope: (ws: ::Dagger::Clients::Core::Workspace, is_module: bool, name: ::String, clients: ::Array[::Dagger::Type]) -> ::Dagger::Clients::Core::Workspace
         def steep: (ws: ::Dagger::Clients::Core::Workspace) -> ::Dagger::Clients::Core::Check
