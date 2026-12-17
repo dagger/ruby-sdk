@@ -3,11 +3,16 @@
 module Dagger
   module Clients
     module Core
-      # A Unix or TCP/IP socket that can be mounted into a container.
+      # A Unix or TCP/IP socket that can be mounted into a container, or that a client can connect to.
       class Socket < ::Dagger::Type
         include Node
 
         def self.graphql_name = "Socket"
+
+        # An endpoint that connects to this socket. Add it to a service with Service.withEndpoint.
+        def as_service_endpoint
+          ServiceEndpoint.new(@query.select("asServiceEndpoint"))
+        end
       end
     end
   end

@@ -13,6 +13,10 @@ module Dagger
         def error: () -> ::String
         def seed: () -> LLM
         def snapshot: () -> LLM
+        def messages: () -> ::Array[LLMMessage]
+        def transcript: () -> ::String
+        def last_reply: () -> ::String
+        def token_usage: () -> LLMTokenUsage
         def send_: (message: ::String, ?reply_to: ::String?, ?content: ::Array[LLMContentBlockInput]?) -> AgentMessage
         def message: (ref: ::String) -> AgentMessage
         def pause: (?interrupt: bool?) -> Agent

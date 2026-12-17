@@ -3,7 +3,7 @@
 module Dagger
   module Clients
     module Core
-      # A content-addressed service providing TCP connectivity.
+      # A set of named endpoints with one lifecycle. The service starts when a client needs one of its endpoints, and stops when no client needs it.
       class Service < ::Dagger::Type
         include Node
         include Syncer
@@ -32,17 +32,6 @@ module Dagger
           @query.select("ports", declared:).execute_object_list(Port)
         end
 
-        # Retrieves an endpoint that clients can use to reach this container.
-        #
-        # If no port is specified, the first exposed port is used. If none exist an error is returned.
-        #
-        # If a scheme is specified, a URL is returned. Otherwise, a host:port pair is returned.
-        # @param port The exposed port number for the endpoint
-        # @param scheme Return a URL with the given scheme, eg. http for http://
-        def endpoint(port: nil, scheme: nil)
-          @query.select("endpoint", port:, scheme:).execute
-        end
-
         # Start the service and wait for its health checks to succeed.
         #
         # Services bound to a Container do not need to be manually started.
@@ -53,8 +42,9 @@ module Dagger
         # Creates a tunnel that forwards traffic from the caller's network to this service.
         # @param ports List of frontend/backend port mappings to forward.  Frontend is the port accepting traffic on the host, backend is the service port.
         # @param random Bind each tunnel port to a random port on the host.
-        def up(ports: nil, random: nil)
-          @query.select("up", ports:, random:).execute(allow_nil: true)
+        # @param all_interfaces Listen on all host interfaces (0.0.0.0). Other machines can then connect to the forwarded ports.
+        def up(ports: nil, random: nil, all_interfaces: nil)
+          @query.select("up", ports:, random:, allInterfaces: all_interfaces).execute(allow_nil: true)
           nil
         end
 
@@ -66,6 +56,58 @@ module Dagger
 
         def terminal(cmd: nil)
           Service.new(@query.select("terminal", cmd:).reevaluate)
+        end
+
+        # The names of the endpoints.
+        def endpoints
+          @query.select("endpoints").execute
+        end
+
+        # The endpoint with this name.
+        # @param name The name of the endpoint. Example: "tcp-80"
+        def endpoint_by_name(name:)
+          ServiceEndpoint.new(@query.select("endpointByName", name:))
+        end
+
+        # The endpoint with this TCP binding port. Fails if no endpoint or more than one endpoint matches.
+        # @param port The TCP port on the service.
+        def endpoint_by_port(port:)
+          ServiceEndpoint.new(@query.select("endpointByPort", port:))
+        end
+
+        # The endpoint with this Unix socket binding path. Fails if no endpoint or more than one endpoint matches.
+        # @param path The absolute path of the Unix socket on the service.
+        def endpoint_by_path(path:)
+          ServiceEndpoint.new(@query.select("endpointByPath", path:))
+        end
+
+        # Add an endpoint, or replace the endpoint with this name.
+        #
+        # The endpoint keeps its backend: services that share endpoints of one container start that container one time.
+        # @param name The name of the endpoint. Use a-z, 0-9 and hyphens.
+        # @param endpoint The endpoint.
+        def with_endpoint(name:, endpoint:)
+          Service.new(@query.select("withEndpoint", name:, endpoint:))
+        end
+
+        # Rename an endpoint. The new name must not belong to another endpoint.
+        # @param old_name The current name of the endpoint.
+        # @param new_name The new name of the endpoint. Use a-z, 0-9 and hyphens.
+        def with_endpoint_name(old_name:, new_name:)
+          Service.new(@query.select("withEndpointName", oldName: old_name, newName: new_name))
+        end
+
+        # Set the TCP binding port of an existing endpoint. The server port stays the same.
+        # @param name The name of the endpoint.
+        # @param port The port. 0 is a random port, only for Host.tunnel.
+        def with_tcp_port(name:, port:)
+          Service.new(@query.select("withTcpPort", name:, port:))
+        end
+
+        # Remove the endpoint with this name.
+        # @param name The name of the endpoint.
+        def without_endpoint(name:)
+          Service.new(@query.select("withoutEndpoint", name:))
         end
       end
     end

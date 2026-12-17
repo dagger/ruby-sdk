@@ -18,7 +18,7 @@ module Dagger
           @query.select("collectionType").execute(allow_nil: true)
         end
 
-        # Collection schema type name, module, name, or a legacy selector identifier.
+        # The identifier of this matrix dimension.
         def identifier
           @query.select("identifier").execute
         end

@@ -10,7 +10,7 @@ module Dagger
         def file: (path: ::String, ?no_cache: bool?) -> File
         def find_up: (name: ::String, ?no_cache: bool?) -> ::String?
         def unix_socket: (path: ::String) -> Socket
-        def tunnel: (service: Service, ?native: bool?, ?ports: ::Array[PortForward]?) -> Service
+        def tunnel: (service: Service, ?all_interfaces: bool?) -> HostTunnel
         def service: (ports: ::Array[PortForward], ?host: ::String?) -> Service
         def container_image: (name: ::String) -> Container
       end

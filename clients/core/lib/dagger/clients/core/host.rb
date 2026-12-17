@@ -38,12 +38,15 @@ module Dagger
           Socket.new(@query.select("unixSocket", path:))
         end
 
-        # Creates a tunnel that forwards traffic from the host to a service.
-        # @param service Service to send traffic from the tunnel.
-        # @param native Map each service port to the same port on the host, as if the service were running natively.  Note: enabling may result in port conflicts.
-        # @param ports Configure explicit port forwarding rules for the tunnel.  If a port's frontend is unspecified or 0, a random port will be chosen by the host.  If no ports are given, all of the service's ports are forwarded. If native is true, each port maps to the same port on the host. If native is false, each port maps to a random port chosen by the host.  If ports are given and native is true, the ports are additive.
-        def tunnel(service:, native: nil, ports: nil)
-          Service.new(@query.select("tunnel", service:, native:, ports:))
+        # Make the TCP endpoints of a service available on the host, at their TCP ports.
+        #
+        # The tunnel listens on 127.0.0.1 by default. Port 0 selects a free host port.
+        #
+        # It fails for an endpoint at the forward level IP. It skips UDP endpoints.
+        # @param service The service.
+        # @param all_interfaces Listen on all host interfaces (0.0.0.0). Other machines can then connect to the TCP endpoints.
+        def tunnel(service:, all_interfaces: nil)
+          HostTunnel.new(@query.select("tunnel", service:, allInterfaces: all_interfaces))
         end
 
         # Creates a service that forwards traffic to a specified address via the host.

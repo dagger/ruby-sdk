@@ -11,7 +11,6 @@ module Dagger
         def as_checks: () -> ::Array[Check]
         def as_changesets: () -> ::Array[Changeset]
         def as_services: () -> ::Array[Service]
-        def path_definitions: (?absolute: bool?, ?type_assertion: bool?, ?dimension: ::String?) -> ::Array[ArtifactPath]
         def dimension_definitions: () -> ::Array[ArtifactDimension]
         def modules: () -> ::Array[Module]
         def types: () -> ::Array[TypeDef]
@@ -27,7 +26,7 @@ module Dagger
         def filter_uri: (uri: ::String) -> Artifacts
         def dimensions: (?all: bool?) -> ::Array[::String]
         def dimension_keys: (dimension: ::String) -> ::Array[::String]
-        def dimension_items: (dimension: ::String) -> ::Array[Artifact]
+        def matrices: () -> ::Array[ArtifactMatrix]
         def items: () -> ::Array[Artifact]
         def one: () -> Artifact
         def uri: () -> ::String

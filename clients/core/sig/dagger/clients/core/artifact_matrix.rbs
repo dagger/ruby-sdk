@@ -3,13 +3,12 @@
 module Dagger
   module Clients
     module Core
-      class ArtifactPath < ::Dagger::Type
+      class ArtifactMatrix < ::Dagger::Type
         include Node
         def self.graphql_name: () -> ::String
-        def module_name: () -> ::String
-        def uri: () -> ::String
+        def count: () -> ::Integer
+        def name: () -> ::String
         def description: () -> ::String
-        def load_error: () -> ::String
         def dimensions: () -> ::Array[::String]
       end
     end

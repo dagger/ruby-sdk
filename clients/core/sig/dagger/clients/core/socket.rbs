@@ -6,6 +6,7 @@ module Dagger
       class Socket < ::Dagger::Type
         include Node
         def self.graphql_name: () -> ::String
+        def as_service_endpoint: () -> ServiceEndpoint
       end
     end
   end

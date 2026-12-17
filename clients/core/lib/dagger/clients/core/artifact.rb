@@ -9,6 +9,11 @@ module Dagger
 
         def self.graphql_name = "Artifact"
 
+        # The GraphQL type name of the artifact value.
+        def type_name
+          @query.select("typeName").execute
+        end
+
         # A module load failure, or an empty string if discovery succeeded.
         def load_error
           @query.select("loadError").execute
@@ -29,12 +34,10 @@ module Dagger
           @query.select("workspace").execute_optional(Workspace)
         end
 
-        # The artifact's DAG address, such as dag://engine-dev/playground.
-        # @param absolute Prefix the workspace's Git address and commit: dag://<workspace>@<commit>:<path>. Fails if the artifact has no workspace, or its workspace has no Git address.
-        # @param dimension_keys Include the dimension keys as a query. Without them, the address is a path selector.
-        # @param type_assertion Include the artifact type in the scheme: dag+container://.
-        def uri(absolute: nil, dimension_keys: nil, type_assertion: nil)
-          @query.select("uri", absolute:, dimensionKeys: dimension_keys, typeAssertion: type_assertion).execute
+        # The DAG address of this matrix row, such as dag://#GolangTest.test&golang-test=TestFoo.
+        # @param absolute Include the workspace Git address and commit.
+        def uri(absolute: nil)
+          @query.select("uri", absolute:).execute
         end
 
         # The installed module name.
@@ -47,10 +50,9 @@ module Dagger
           @query.select("path").execute
         end
 
-        # The artifact coordinates in its source selection's visible dimensions. Without a source selection, return all coordinates.
-        # @param all Return all artifact coordinates, including constant dimensions.
-        def dimension_keys(all: nil)
-          @query.select("dimensionKeys", all:).execute_object_list(ArtifactDimensionKey)
+        # The keys that select this row in its matrix.
+        def dimension_keys
+          @query.select("dimensionKeys").execute_object_list(ArtifactDimensionKey)
         end
 
         # The directives carried by this artifact.
