@@ -19,9 +19,9 @@ class RubySdk
     MARKER = ".dagger-generated".freeze
     EVAL_LINE = %(eval_gemfile "dagger.gemfile").freeze
     SDK_FILES = %w[dagger-sdk.gemspec LICENSE .dagger-generated lib/**/*.rb sig/**/*.rbs exe/*].freeze
-    LIBRARIES_VERSION = "1.0.0.beta.32".freeze
+    LIBRARIES_VERSION = "1.0.0.beta.33".freeze
     # The CORE_DIGEST of dagger-clients-core at LIBRARIES_VERSION, which each client checks at load.
-    LIBRARIES_CORE_DIGEST = "sha256:e84e0bfe95b1a4d3dcc177bbdb1f23859161816ded74793596242c0ce683ff9a".freeze
+    LIBRARIES_CORE_DIGEST = "sha256:bb3a012e9b53d5cc11b57d2cfc52c437cc57f9d60f0d7e7afda75ba6e3549088".freeze
     # The entrypoint the library renders runs sdk/exe/dagger-mod.
     DAGGER_MOD = %(#!/usr/bin/env ruby\nload Gem.bin_path("dagger-sdk", "dagger-mod")\n).freeze
     GEMFILE = %(source "https://rubygems.org"\n\n#{EVAL_LINE}\n).freeze
