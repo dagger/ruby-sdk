@@ -604,8 +604,7 @@ module's entrypoint. `dagger generate` deletes a vendored `clients/core/` and
 the vendored library. A module's first call downloads the gems from RubyGems;
 later calls replay the cached install. The setting `generateLibraries` vendors
 the library and the core client as before: this repository's own scope `.`
-uses it. Generation refuses a scope with clients when the engine serves
-another core than the published one, and names that setting.
+uses it.
 
 Known limitations:
 

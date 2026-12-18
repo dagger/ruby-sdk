@@ -84,9 +84,6 @@ sequenceDiagram
   path gems: `dagger-clients-roots`, and one `dagger-clients-<name>` per
   client. With the `generateLibraries` setting, a scope vendors `dagger-sdk`
   in `sdk/` and generates `dagger-clients-core` in `clients/core/` instead.
-  Generation refuses a scope with clients when the engine serves another core
-  than the published one, since each client checks the core's `CORE_DIGEST`
-  at load.
 - Bundler runs in the image the module builds on, so the lock is the one its
   build uses. A Bundler other than the lock's restarts and drops
   `-rbundler/setup`, so generation writes the image's own Bundler version.

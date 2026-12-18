@@ -96,7 +96,7 @@ FakeClient = Data.define(:module_name, :kind, :as_string, :pin, :source_root_sub
 class OfflineScope < RubySdk::Scope
   private
 
-  def core_digest = RubySdk::Scope::LIBRARIES_CORE_DIGEST
+  def core_digest = "sha256:core"
 
   def core_member
     FakeTree.new(".dagger-generated" => "core", "lib/dagger/clients/core.rb" => %(CORE_DIGEST = "#{core_digest}"))

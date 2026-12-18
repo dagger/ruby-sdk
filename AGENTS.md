@@ -129,10 +129,8 @@ A module's `sdk/entrypoint/dang.toml` is the user's despite the marker on
   detected by its schema, as `CurrentModule.contextDirectory` is.
 - A passing `dagger check ruby-sdk:steep` means `dagger generate` accepts the
   module: the Steep check runs generation's own refusals, the same methods of
-  `RubySdk::Scope`. The exceptions are an sdk-helpers error on
-  `sdk/entrypoint/dang.toml`, which the check does not read, and the refusal
-  of a scope with clients when the engine serves another core than the
-  published `dagger-clients-core`, which only generation reads.
+  `RubySdk::Scope`. The exception is an sdk-helpers error on
+  `sdk/entrypoint/dang.toml`, which the check does not read.
 - The entrypoint contract: `types` returns the literal typedefs; `call` runs
   `dagger-mod call` with the request on stdin and declares a nullable
   `callDigest`, which it sets as `DAGGER_MODULE_CALL_DIGEST` on that exec

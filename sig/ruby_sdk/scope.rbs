@@ -8,7 +8,6 @@ class RubySdk
     EVAL_LINE: String
     SDK_FILES: Array[String]
     LIBRARIES_VERSION: String
-    LIBRARIES_CORE_DIGEST: String
     DAGGER_MOD: String
     GEMFILE: String
     SIGNATURES: String
@@ -85,7 +84,6 @@ class RubySdk
     def template_files: () -> Hash[String, String]
     def walk: (directory directory, ?String prefix) -> Array[String]
     def written: (workspace target, Array[Member] members) -> workspace
-    def check_published_core: (String digest, Array[Member] members) -> void
     def stand_in: () -> Dagger::Clients::Core::ModuleSource
     def core_member: () -> directory
     def client_member: (Member member, String digest) -> directory
