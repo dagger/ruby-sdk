@@ -489,9 +489,8 @@ dagger run ruby -rbundler/setup main.rb
 ruby -rbundler/setup main.rb
 ```
 
-A client generated for another core than the scope's raises
-`Dagger::StaleClientError`; so does a query to a field the module no longer
-has. Both say to run `dagger generate`.
+A query to a field the module no longer has raises
+`Dagger::StaleClientError`, which says to run `dagger generate`.
 
 ## When to run `dagger generate`
 
@@ -562,7 +561,7 @@ again (8 s for a module with one native extension).
 | --- | --- |
 | `Dagger::QueryError`, `Dagger::ExecError` | the API answers with errors; an `ExecError` carries the exit code, stdout and stderr |
 | `Dagger::ConnectionError` | no session, and none can be started |
-| `Dagger::ClientLoadError`, `Dagger::StaleClientError` | a client cannot load, or was generated for another core or module |
+| `Dagger::ClientLoadError`, `Dagger::StaleClientError` | a client cannot load, or was generated for another module |
 | `Dagger::Mod::RegistrationError` | a declaration or annotation is wrong; raised at generation, naming its file and line |
 
 A function that raises fails its call with its own error. On an engine that

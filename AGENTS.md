@@ -100,8 +100,7 @@ dagger generate -y
 Commit what it writes. Besides each registered scope, it runs the harness's
 generators: `goldens` rewrites the schema fixture and the goldens in the
 development image (`test/refresh.rb`), and `root-scope` generates the root's
-plain scope, which the SDK's generation skips. Each client records the core
-it was generated against (`CORE_DIGEST`), so a stale client fails to load.
+plain scope, which the SDK's generation skips.
 
 A module's `sdk/entrypoint/dang.toml` is the user's despite the marker on
 `sdk/`: generation keeps its other settings.

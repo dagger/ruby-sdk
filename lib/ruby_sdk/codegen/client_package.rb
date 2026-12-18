@@ -61,9 +61,7 @@ class RubySdk
         end
         functions = [render.entry_function(entry.field)] +
                     contributed.map { render.contributed_function(it.parent, it.field) }
-        body = "# Before any core type loads: a core that lacks one must fail as stale, not as missing.\n" \
-               "::Dagger::Client.check_core(NAME, CORE_DIGEST, ::Dagger::Clients::Core::CORE_DIGEST)\n\n" \
-               "TARGET = ::Dagger::Client::Target.new(name: NAME, ref: REF, pin: PIN)\n\n" \
+        body = "TARGET = ::Dagger::Client::Target.new(name: NAME, ref: REF, pin: PIN)\n\n" \
                "#{autoloads.join}\n#{functions.join("\n")}"
         "#{Render::HEADER}\nrequire \"dagger\"\nrequire \"dagger/clients/core\"\n" \
           "require \"dagger/clients/#{file}/target\"\n\n#{render.nest(body)}"

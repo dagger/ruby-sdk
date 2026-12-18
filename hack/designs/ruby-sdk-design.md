@@ -288,9 +288,7 @@ outside directly.
 A client is a Ruby library generated from the schema of a module or of the
 core API: one class per type, a lazy `QueryBuilder` per object, and a
 synchronous call per leaf. `clients/roots` gives a class that includes
-`Dagger::Clients::Roots` one private method per client, `core` included. Each
-client records the core it was generated against (`CORE_DIGEST`); loading one
-generated against another core fails with a stale-client error.
+`Dagger::Clients::Roots` one private method per client, `core` included.
 
 An object fetches its ID once and remembers it, unless the schema marks a
 field it was built through `@reevaluate`, or `@reevaluate(when:)` and the call
