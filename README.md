@@ -160,8 +160,9 @@ in:
 dang = "2.1"
 
 [imports]
-  [imports.Dagger]
-    dagger = "v1.0.0-beta.33"
+
+[imports.Dagger]
+dagger = "v1.0.0-beta.33"
 ```
 
 The module's `DAGGER_CLIENT_VERSION`, its entrypoint's declaration and its
