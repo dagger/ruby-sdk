@@ -36,7 +36,7 @@ module Dagger
         # Searches for content matching the given regular expression or literal string.
         #
         # Uses Rust regex syntax; escape literal ., [, ], {, }, | with backslashes.
-        # @param pattern The text to match.
+        # @param pattern The text to match.  A pattern matching too much fails the search: more than 2000 results without a limit, or results over about 8 MiB with or without one (see limit).
         # @param paths Directory or file paths to search
         # @param globs Glob patterns to match (e.g., "*.md")
         # @param literal Interpret the pattern as a literal string instead of a regular expression.
@@ -46,7 +46,7 @@ module Dagger
         # @param skip_ignored Honor .gitignore, .ignore, and .rgignore files.
         # @param skip_hidden Skip hidden files (files starting with .).
         # @param files_only Only return matching files, not lines and content
-        # @param limit Limit the number of results to return
+        # @param limit Limit the number of results to return.  Without a limit, a search matching more than 2000 results fails; a limit replaces that cap, truncating the results instead. Either way, a search whose results (paths, matched lines and submatches) exceed about 8 MiB fails.
         def search(pattern:, paths: nil, globs: nil, literal: nil, multiline: nil, dotall: nil, insensitive: nil, skip_ignored: nil, skip_hidden: nil, files_only: nil, limit: nil)
           @query.select("search", pattern:, paths:, globs:, literal:, multiline:, dotall:, insensitive:, skipIgnored: skip_ignored, skipHidden: skip_hidden, filesOnly: files_only, limit:).execute_object_list(SearchResult)
         end

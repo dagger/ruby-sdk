@@ -55,7 +55,7 @@ module Dagger
           LLM.new(@query.select("withoutMessageHistory"))
         end
 
-        # Clear the user-added system prompts, keeping only the default system prompt.
+        # Clear all system prompts.
         def without_system_prompts
           LLM.new(@query.select("withoutSystemPrompts"))
         end
@@ -83,7 +83,7 @@ module Dagger
         # The workspace part is the artifacts of the workspace bound with withWorkspace, as returned by Workspace.artifacts; an LLM with no bound workspace has none. A workspace module with the same name as a module with bound tool objects is omitted: the bound tools shadow it. Unless they are only a plain construction of the module, which has no state of its own: then the workspace module's artifacts are kept instead.
         #
         # Tool arguments that take an address resolve it here: a DAG address to one object, or, for Artifacts and Artifact arguments, a selection filtered like filterUri.
-        # @param include Only include artifacts matching these path patterns, as with Workspace.artifacts. A path selects that path and its children.
+        # @param include Include whole matrix addresses or path patterns, as with Workspace.artifacts.
         # @note Experimental: Agent APIs are likely to change.
         def artifacts(include: nil)
           Artifacts.new(@query.select("artifacts", include:))
@@ -171,11 +171,6 @@ module Dagger
         # @param version Version of this binding's state contract. Recomposition preserves compatible state when the version is unchanged and resets to the newly bound object's defaults when it differs. Change this when the state layout changes incompatibly. Same-type tool returns retain the version. Module identity and ownership checks still apply.
         def with_tools(object:, except: nil, version: nil)
           LLM.new(@query.select("withTools", object:, except:, version:))
-        end
-
-        # Disable the default system prompt
-        def without_default_system_prompt
-          LLM.new(@query.select("withoutDefaultSystemPrompt"))
         end
 
         # Add an external MCP server to the LLM

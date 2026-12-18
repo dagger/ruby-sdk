@@ -32,7 +32,6 @@ module Dagger
         def with_response: (content: ::Array[LLMContentBlockInput], ?input_tokens: ::Integer?, ?output_tokens: ::Integer?, ?cached_token_reads: ::Integer?, ?cached_token_writes: ::Integer?, ?total_tokens: ::Integer?) -> LLM
         def with_tool_result: (call_id: ::String, content: ::String, errored: bool, ?blocks: ::Array[LLMContentBlockInput]?) -> LLM
         def with_tools: (object: ::Dagger::Type & Node, ?except: ::Array[::String]?, ?version: ::Integer?) -> LLM
-        def without_default_system_prompt: () -> LLM
         def with_mcp_server: (name: ::String, service: Service) -> LLM
         def with_skills: (directory: Directory) -> LLM
         def skills: () -> ::Array[LLMSkill]

@@ -11,11 +11,18 @@ module Dagger
         def hostname: () -> ::String
         def with_hostname: (hostname: ::String) -> Service
         def ports: (?declared: bool?) -> ::Array[Port]
-        def endpoint: (?port: ::Integer?, ?scheme: ::String?) -> ::String
         def start: () -> Service
-        def up: (?ports: ::Array[PortForward]?, ?random: bool?) -> nil
+        def up: (?ports: ::Array[PortForward]?, ?random: bool?, ?all_interfaces: bool?) -> nil
         def stop: (?kill: bool?) -> Service
         def terminal: (?cmd: ::Array[::String]?) -> Service
+        def endpoints: () -> ::Array[::String]
+        def endpoint_by_name: (name: ::String) -> ServiceEndpoint
+        def endpoint_by_port: (port: ::Integer) -> ServiceEndpoint
+        def endpoint_by_path: (path: ::String) -> ServiceEndpoint
+        def with_endpoint: (name: ::String, endpoint: ServiceEndpoint) -> Service
+        def with_endpoint_name: (old_name: ::String, new_name: ::String) -> Service
+        def with_tcp_port: (name: ::String, port: ::Integer) -> Service
+        def without_endpoint: (name: ::String) -> Service
       end
     end
   end

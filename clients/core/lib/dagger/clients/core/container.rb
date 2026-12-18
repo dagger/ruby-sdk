@@ -25,8 +25,9 @@ module Dagger
         # @param protocol Protocol to use for registry communication.  Defaults to "HTTPS". Use "HTTP" only for plain HTTP registries.
         # @param insecure_skip_tls_verify Allow HTTPS registry communication without verifying the server certificate.
         # @param no_lock Ignore the workspace lockfile for this lookup.
-        def from(address:, version: nil, registry_service: nil, protocol: nil, insecure_skip_tls_verify: nil, no_lock: nil)
-          Container.new(@query.select("from", address:, version:, registryService: registry_service, protocol:, insecureSkipTlsVerify: insecure_skip_tls_verify, noLock: no_lock))
+        # @param registry_auth_provider Use this provider exclusively for registry authentication during this operation.
+        def from(address:, version: nil, registry_service: nil, protocol: nil, insecure_skip_tls_verify: nil, no_lock: nil, registry_auth_provider: nil)
+          Container.new(@query.select("from", address:, version:, registryService: registry_service, protocol:, insecureSkipTlsVerify: insecure_skip_tls_verify, noLock: no_lock, registryAuthProvider: registry_auth_provider))
         end
 
         # Return a snapshot of the container's root filesystem. The snapshot can be modified then written back using withRootfs. Use that method for filesystem modifications.
@@ -504,8 +505,9 @@ module Dagger
         # @param protocol Protocol to use for registry communication.  Defaults to "HTTPS". Use "HTTP" only for plain HTTP registries.
         # @param insecure_skip_tls_verify Allow HTTPS registry communication without verifying the server certificate.
         # @param source_date_epoch Clamp the image's timestamps to this time, so that rebuilding unchanged files produces identical layers.  Formatted in seconds following Unix epoch (e.g., 1672531199). File timestamps in every layer and the image's creation times that are later than this are set to it, as with BuildKit's rewrite-timestamp and SOURCE_DATE_EPOCH. Every layer is rewritten, so this costs time on each export.
-        def publish(address:, platform_variants: nil, forced_compression: nil, media_types: nil, registry_service: nil, protocol: nil, insecure_skip_tls_verify: nil, source_date_epoch: nil)
-          @query.select("publish", address:, platformVariants: platform_variants, forcedCompression: forced_compression, mediaTypes: media_types, registryService: registry_service, protocol:, insecureSkipTlsVerify: insecure_skip_tls_verify, sourceDateEpoch: source_date_epoch).execute
+        # @param registry_auth_provider Use this provider exclusively for registry authentication during this operation.
+        def publish(address:, platform_variants: nil, forced_compression: nil, media_types: nil, registry_service: nil, protocol: nil, insecure_skip_tls_verify: nil, source_date_epoch: nil, registry_auth_provider: nil)
+          @query.select("publish", address:, platformVariants: platform_variants, forcedCompression: forced_compression, mediaTypes: media_types, registryService: registry_service, protocol:, insecureSkipTlsVerify: insecure_skip_tls_verify, sourceDateEpoch: source_date_epoch, registryAuthProvider: registry_auth_provider).execute
         end
 
         # The platform this container executes and publishes as.
@@ -602,8 +604,9 @@ module Dagger
         # @param protocol Network protocol. Example: "tcp"
         # @param description Port description. Example: "payment API endpoint"
         # @param experimental_skip_healthcheck Skip the health check when run as a service.
-        def with_exposed_port(port:, protocol: nil, description: nil, experimental_skip_healthcheck: nil)
-          Container.new(@query.select("withExposedPort", port:, protocol:, description:, experimentalSkipHealthcheck: experimental_skip_healthcheck))
+        # @param name The endpoint name when the container runs as a service. Defaults to the protocol and port number, for example "tcp-80".
+        def with_exposed_port(port:, protocol: nil, description: nil, experimental_skip_healthcheck: nil, name: nil)
+          Container.new(@query.select("withExposedPort", port:, protocol:, description:, experimentalSkipHealthcheck: experimental_skip_healthcheck, name:))
         end
 
         # Unexpose a previously exposed port.
@@ -611,6 +614,22 @@ module Dagger
         # @param protocol Port protocol to unexpose
         def without_exposed_port(port:, protocol: nil)
           Container.new(@query.select("withoutExposedPort", port:, protocol:))
+        end
+
+        # Expose a unix socket when the container runs as a service. An OCI label keeps it, so that a published image keeps it.
+        #
+        # The service gets an endpoint for it, named for its file name without extension: "/run/docker.sock" is "docker".
+        #
+        # The service is ready only when the socket accepts connections.
+        # @param path Absolute path of the socket in the container. Example: "/run/docker.sock"
+        def with_exposed_unix_socket(path:)
+          Container.new(@query.select("withExposedUnixSocket", path:))
+        end
+
+        # Unexpose a previously exposed unix socket.
+        # @param path Absolute path of the socket to unexpose.
+        def without_exposed_unix_socket(path:)
+          Container.new(@query.select("withoutExposedUnixSocket", path:))
         end
 
         # Retrieves the list of exposed ports.
@@ -712,6 +731,22 @@ module Dagger
           Service.new(@query.select("asService", args:, useEntrypoint: use_entrypoint, disableDaggerInDagger: disable_dagger_in_dagger, experimentalPrivilegedNesting: experimental_privileged_nesting, daggerInDaggerNewSession: dagger_in_dagger_new_session, insecureRootCapabilities: insecure_root_capabilities, expand:, noInit: no_init))
         end
 
+        # Turn the container into a stdio server: an endpoint that starts a new process for each connection.
+        #
+        # The connection is the stdin and the stdout of the process. Its stderr goes to the logs.
+        #
+        # When the process exits with an error, the connection is aborted with that error.
+        # @param args Command to run instead of the container's default command (e.g., ["node", "mcp-server.js"]).  If empty, the container's default command is used.
+        # @param use_entrypoint If the container has an entrypoint, prepend it to the args.
+        # @param disable_dagger_in_dagger Disable Dagger API access for the executed command. By default, commands can connect to the current Dagger engine.
+        # @param dagger_in_dagger_new_session Connect Dagger clients started by the command to the current engine as new sessions, instead of as clients of the current session. Each connection gets its own session, released when that client closes.  The command reaches the engine through DAGGER_ENGINE, so SDKs run a Dagger CLI: set _EXPERIMENTAL_DAGGER_CLI_BIN to one in the container, or let the SDK download one.  Cannot be combined with "disableDaggerInDagger".
+        # @param insecure_root_capabilities Execute the command with all root capabilities. This is similar to running a command with "sudo" or executing "docker run" with the "--privileged" flag. Containerization does not provide any security guarantees when using this option. It should only be used when absolutely necessary and only with trusted commands.
+        # @param expand Replace "${VAR}" or "$VAR" in the args according to the current environment variables defined in the container (e.g. "/$VAR/foo").
+        # @param no_init If set, skip the automatic init process injected into containers by default.
+        def as_stdio_server(args: nil, use_entrypoint: nil, disable_dagger_in_dagger: nil, dagger_in_dagger_new_session: nil, insecure_root_capabilities: nil, expand: nil, no_init: nil)
+          ServiceEndpoint.new(@query.select("asStdioServer", args:, useEntrypoint: use_entrypoint, disableDaggerInDagger: disable_dagger_in_dagger, daggerInDaggerNewSession: dagger_in_dagger_new_session, insecureRootCapabilities: insecure_root_capabilities, expand:, noInit: no_init))
+        end
+
         # Starts a Service and creates a tunnel that forwards traffic from the caller's network to that service.
         #
         # Be sure to set any exposed ports before calling this api.
@@ -724,9 +759,19 @@ module Dagger
         # @param insecure_root_capabilities Execute the command with all root capabilities. This is similar to running a command with "sudo" or executing "docker run" with the "--privileged" flag. Containerization does not provide any security guarantees when using this option. It should only be used when absolutely necessary and only with trusted commands.
         # @param expand Replace "${VAR}" or "$VAR" in the args according to the current environment variables defined in the container (e.g. "/$VAR/foo").
         # @param no_init If set, skip the automatic init process injected into containers by default.  This should only be used if the user requires that their exec process be the pid 1 process in the container. Otherwise it may result in unexpected behavior.
-        def up(random: nil, ports: nil, args: nil, use_entrypoint: nil, disable_dagger_in_dagger: nil, experimental_privileged_nesting: nil, dagger_in_dagger_new_session: nil, insecure_root_capabilities: nil, expand: nil, no_init: nil)
-          @query.select("up", random:, ports:, args:, useEntrypoint: use_entrypoint, disableDaggerInDagger: disable_dagger_in_dagger, experimentalPrivilegedNesting: experimental_privileged_nesting, daggerInDaggerNewSession: dagger_in_dagger_new_session, insecureRootCapabilities: insecure_root_capabilities, expand:, noInit: no_init).execute(allow_nil: true)
+        # @param all_interfaces Listen on all host interfaces (0.0.0.0). Other machines can then connect to the forwarded ports.
+        def up(random: nil, ports: nil, args: nil, use_entrypoint: nil, disable_dagger_in_dagger: nil, experimental_privileged_nesting: nil, dagger_in_dagger_new_session: nil, insecure_root_capabilities: nil, expand: nil, no_init: nil, all_interfaces: nil)
+          @query.select("up", random:, ports:, args:, useEntrypoint: use_entrypoint, disableDaggerInDagger: disable_dagger_in_dagger, experimentalPrivilegedNesting: experimental_privileged_nesting, daggerInDaggerNewSession: dagger_in_dagger_new_session, insecureRootCapabilities: insecure_root_capabilities, expand:, noInit: no_init, allInterfaces: all_interfaces).execute(allow_nil: true)
           nil
+        end
+
+        # Set an environment variable to the URL of an endpoint of a bound service, for example "http://http.api:8080".
+        # @param name The name of the environment variable.
+        # @param alias_ The alias of the service binding.
+        # @param endpoint The name of the endpoint.
+        # @param scheme The URL scheme. Default: the appProtocol of the endpoint. With no scheme, the value is "host:port".
+        def with_service_endpoint_variable(name:, alias_:, endpoint:, scheme: nil)
+          Container.new(@query.select("withServiceEndpointVariable", name:, alias: alias_, endpoint:, scheme:))
         end
       end
     end

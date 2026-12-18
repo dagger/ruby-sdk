@@ -50,8 +50,9 @@ class E2E
                                     "--module", "collections", "-l", "--all", "-f=link"],
                              experimental_privileged_nesting: true)
                   .stdout.split
-    want = %w[collections-item=a collections-item=b collections-item=c
-              name=suites.complete].map { "dag+check://?#{it}" }
+    want = %w[Collections.suites.complete CollectionsItem.verify&collections-item=a
+              CollectionsItem.verify&collections-item=b
+              CollectionsItem.verify&collections-item=c].map { "dag://##{it}" }
     check(links.sort == want, "dagger check -l --all listed #{links.inspect}")
     item_c = links.find { it.end_with?("item=c") }
     (links - [item_c]).each { cli(ground, "-m", COLLECTIONS, "check", it).sync }
@@ -67,7 +68,7 @@ class E2E
     call = ->(*args) { JSON.parse(cli(ground, "-m", COLLECTIONS, "call", "--json", *args).stdout) }
     selected = call.call("artifacts", "--ws", ".", "dimensions")
     read = call.call("dimensions", "--ws", ".")
-    check(selected.include?("module") && selected == read, "artifacts gave #{selected.inspect}, read #{read.inspect}")
+    check(selected.empty? && selected == read, "artifacts gave #{selected.inspect}, read #{read.inspect}")
   end
 
   private

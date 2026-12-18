@@ -6,7 +6,7 @@ module Dagger
       class WorkspaceSDK < ::Dagger::Type
         include Node
         def self.graphql_name: () -> ::String
-        def generate: () -> Changeset
+        def generate: () -> Generator
         def scope_setting: (path: ::String, key: ::String) -> JSONValue?
         def name: () -> ::String
         def ref: () -> ::String

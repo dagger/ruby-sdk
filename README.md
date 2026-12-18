@@ -161,7 +161,7 @@ dang = "2.1"
 
 [imports]
   [imports.Dagger]
-    dagger = "v1.0.0-beta.32"
+    dagger = "v1.0.0-beta.33"
 ```
 
 The module's `DAGGER_CLIENT_VERSION`, its entrypoint's declaration and its
@@ -595,7 +595,7 @@ path gems, so a module runs the SDK it was generated with until it is
 generated again.
 
 A scope installs `dagger-sdk` and `dagger-clients-core` from RubyGems at
-exactly the version of the Dagger release the SDK targets, `1.0.0.beta.32`
+exactly the version of the Dagger release the SDK targets, `1.0.0.beta.33`
 (`LIBRARIES_VERSION` in `lib/ruby_sdk/scope.rb`). `dagger.gemfile` names both
 gems at that version.
 `sdk/` keeps its marker, `exe/dagger-mod`, which loads the gem's own, and a
@@ -624,10 +624,10 @@ that does not use this SDK's generation:
   requires `dagger-sdk` at exactly the same version.
 
 A Dagger version maps to a gem version with each `-` replaced by `.`:
-v1.0.0-beta.32 is `1.0.0.beta.32`.
+v1.0.0-beta.33 is `1.0.0.beta.33`.
 
 ```ruby
-gem "dagger-clients-core", "1.0.0.beta.32"
+gem "dagger-clients-core", "1.0.0.beta.33"
 ```
 
 ```ruby

@@ -147,7 +147,7 @@
           "returns": "void"
         },
         "artifacts_check": {
-          "line": 64,
+          "line": 65,
           "params": [
             {
               "name": "ws",

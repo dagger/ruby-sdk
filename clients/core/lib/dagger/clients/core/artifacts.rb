@@ -34,14 +34,6 @@ module Dagger
           @query.select("asServices").execute_object_list(Service)
         end
 
-        # List selected schema paths, including empty collections. Does not read runtime values. Applies type keys and collection presence; collection key values require items.
-        # @param absolute Prefix each address with the workspace's Git address and commit.
-        # @param type_assertion Include the artifact type in each address scheme.
-        # @param dimension Project paths to the items of this collection dimension. Preserve parent dimensions and remove descendant dimensions.
-        def path_definitions(absolute: nil, type_assertion: nil, dimension: nil)
-          @query.select("pathDefinitions", absolute:, typeAssertion: type_assertion, dimension:).execute_object_list(ArtifactPath)
-        end
-
         # List dimensions on the selected schema paths, including empty collections. Does not read runtime values.
         def dimension_definitions
           @query.select("dimensionDefinitions").execute_object_list(ArtifactDimension)
@@ -107,18 +99,14 @@ module Dagger
           Artifacts.new(@query.select("filterDimensionKeys", dimension:, keys:))
         end
 
-        # Apply a DAG address as one filter: the chain of path, type, and dimension-key filters it encodes.
-        #
-        # The scheme is optional. The path may be a pattern; an empty path selects all artifacts.
-        #
-        # A module that failed to load keeps its load failure when the module could hold what the address selects, as with every filter (see Artifacts).
-        # @param uri A DAG address: [dag[+<type>]://][<path>][?<dimension>=<key>&...]
+        # Select artifacts by matrix, field path, type, and dimension keys.
+        # @param uri A matrix link or a path selector.
         def filter_uri(uri:)
           Artifacts.new(@query.select("filterUri", uri:))
         end
 
-        # List dimensions whose cells differ across selected rows. Missing cells differ from present keys.
-        # @param all List all workspace schema dimensions without runtime discovery.
+        # List the dimensions of the selected matrix rows.
+        # @param all Include dimensions of selected matrices with no rows.
         def dimensions(all: nil)
           @query.select("dimensions", all:).execute
         end
@@ -128,9 +116,9 @@ module Dagger
           @query.select("dimensionKeys", dimension:).execute
         end
 
-        # List collection items represented in this selection. Retain the source selection's visible dimensions without evaluating item values.
-        def dimension_items(dimension:)
-          @query.select("dimensionItems", dimension:).execute_object_list(Artifact)
+        # List matrices from the selected schema, including empty collections, without resolving collection keys. Module load failures have no matrix.
+        def matrices
+          @query.select("matrices").execute_object_list(ArtifactMatrix)
         end
 
         # List artifact descriptions with their collection view. Discover collection keys without evaluating leaf values.

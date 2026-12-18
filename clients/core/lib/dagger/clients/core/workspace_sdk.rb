@@ -11,7 +11,7 @@ module Dagger
 
         # Generate the modules and clients managed by this SDK.
         def generate
-          Changeset.new(@query.select("generate"))
+          Generator.new(@query.select("generate"))
         end
 
         # The value a setting records in this SDK's scope settings, as a native JSON value.

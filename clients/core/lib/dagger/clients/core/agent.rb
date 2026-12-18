@@ -26,6 +26,8 @@ module Dagger
         # The opaque runtime handle minted by the spawn that created this agent.
         #
         # It is the same value the agent's loop span publishes as dagger.io/agent.id, so a client can correlate the agent with what it discovers in the trace. Two spawns of an identical composition have different handles; a display name is shared freely.
+        #
+        # The handle is a capability: any client of the engine that holds it can address the live agent with the top-level agent(handle:) lookup.
         # @note Experimental: Agent APIs are likely to change.
         def handle
           @query.select("handle").execute
@@ -52,6 +54,8 @@ module Dagger
         # Fixed by the spawn; stepping does not move it (see snapshot for the latest committed step). Its workspace is the baseline the agent's own changes are measured from.
         #
         # For an agent restored under a handle, this is the conversation it was restored from.
+        #
+        # Only the session that owns the agent may read it: the conversation is bound to that session's resources. Another session can read the agent's current conversation, not its seed, with messages or transcript.
         # @note Experimental: Agent APIs are likely to change.
         def seed
           LLM.new(@query.select("seed"))
@@ -62,9 +66,45 @@ module Dagger
         # The seed conversation if the agent never stepped.
         #
         # Branching from it does not affect the agent.
+        #
+        # Only the session that owns the agent may read it: the conversation is bound to that session's resources. From another session, read the conversation's data with messages or transcript instead.
         # @note Experimental: Agent APIs are likely to change.
         def snapshot
           LLM.new(@query.select("snapshot").reevaluate)
+        end
+
+        # The conversation's message history as of the last committed step, as structured messages: what snapshot's messages would return.
+        #
+        # The seed conversation's messages if the agent never stepped. Unlike snapshot, readable from any session that holds the agent, including one that looked it up with the top-level agent(handle:).
+        #
+        # Not to be confused with message(ref:), which looks up one message sent to the agent's mailbox.
+        # @note Experimental: Agent APIs are likely to change.
+        def messages
+          @query.select("messages").execute_object_list(LLMMessage)
+        end
+
+        # The message history as of the last committed step, rendered as a plain-text transcript: what snapshot's transcript would return.
+        #
+        # Readable from any session that holds the agent, like messages.
+        # @note Experimental: Agent APIs are likely to change.
+        def transcript
+          @query.select("transcript").execute
+        end
+
+        # The text of the model's most recent reply as of the last committed step: what snapshot's lastReply would return.
+        #
+        # Readable from any session that holds the agent, like messages.
+        # @note Experimental: Agent APIs are likely to change.
+        def last_reply
+          @query.select("lastReply").execute
+        end
+
+        # The cumulative token usage of the conversation as of the last committed step, summed across every API call: what snapshot's tokenUsage would return.
+        #
+        # Readable from any session that holds the agent, like messages.
+        # @note Experimental: Agent APIs are likely to change.
+        def token_usage
+          LLMTokenUsage.new(@query.select("tokenUsage").reevaluate)
         end
 
         # Enqueue a message, on the record: it is consumed at a step boundary, appends to the agent's history, and steers the running turn or opens a new one.

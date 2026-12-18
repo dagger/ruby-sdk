@@ -14,6 +14,7 @@ module Dagger
 
       autoload :RubySDK, "dagger/clients/ruby_sdk/ruby_sdk"
       autoload :RubySDKLibraries, "dagger/clients/ruby_sdk/ruby_sdk_libraries"
+      autoload :RubySDKLocalDateTime, "dagger/clients/ruby_sdk/ruby_sdk_local_date_time"
       autoload :RubySDKMod, "dagger/clients/ruby_sdk/ruby_sdk_mod"
       autoload :RubySDKRubyHalf, "dagger/clients/ruby_sdk/ruby_sdk_ruby_half"
 

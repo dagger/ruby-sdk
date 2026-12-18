@@ -60,6 +60,12 @@ module Dagger
           File.new(@query.select("blob", name:, contents:, permissions:))
         end
 
+        # Use a server on this socket to obtain Git HTTP credentials on demand.
+        # @param socket A socket serving dagger.git.v1.GitHTTPAuth.
+        def git_http_auth_provider(socket:)
+          GitHTTPAuthProvider.new(@query.select("gitHttpAuthProvider", socket:))
+        end
+
         # Queries a Git repository.
         # @param url URL of the git repository.  Can be formatted as `https://{host}/{owner}/{repo}`, `git@{host}:{owner}/{repo}`.  Suffix ".git" is optional.
         # @param keep_git_dir DEPRECATED: Set to true to keep .git directory.
@@ -69,8 +75,15 @@ module Dagger
         # @param http_auth_token Secret used to populate the password during basic HTTP Authorization
         # @param http_auth_header Secret used to populate the Authorization HTTP header
         # @param experimental_service_host A service which must be started before the repo is fetched.
-        def git(url:, keep_git_dir: nil, ssh_known_hosts: nil, ssh_auth_socket: nil, http_auth_username: nil, http_auth_token: nil, http_auth_header: nil, experimental_service_host: nil)
-          GitRepository.new(@query.select("git", url:, keepGitDir: keep_git_dir, sshKnownHosts: ssh_known_hosts, sshAuthSocket: ssh_auth_socket, httpAuthUsername: http_auth_username, httpAuthToken: http_auth_token, httpAuthHeader: http_auth_header, experimentalServiceHost: experimental_service_host))
+        # @param http_auth_provider Ask this provider for HTTP credentials for this remote. Cannot be combined with other authentication options.
+        def git(url:, keep_git_dir: nil, ssh_known_hosts: nil, ssh_auth_socket: nil, http_auth_username: nil, http_auth_token: nil, http_auth_header: nil, experimental_service_host: nil, http_auth_provider: nil)
+          GitRepository.new(@query.select("git", url:, keepGitDir: keep_git_dir, sshKnownHosts: ssh_known_hosts, sshAuthSocket: ssh_auth_socket, httpAuthUsername: http_auth_username, httpAuthToken: http_auth_token, httpAuthHeader: http_auth_header, experimentalServiceHost: experimental_service_host, httpAuthProvider: http_auth_provider))
+        end
+
+        # Use a server on this socket to obtain container registry credentials on demand.
+        # @param socket A socket serving dagger.registry.v1.ContainerRegistryAuth.
+        def container_registry_auth_provider(socket:)
+          ContainerRegistryAuthProvider.new(@query.select("containerRegistryAuthProvider", socket:))
         end
 
         # Creates a scratch container, with no image or metadata.
@@ -86,8 +99,9 @@ module Dagger
         # @param source Identifier of the directory to use as the cache volume's root.
         # @param sharing Sharing mode of the cache volume.
         # @param owner A user:group to set for the cache volume root.  The user and group can either be an ID (1000:1000) or a name (foo:bar).  If the group is omitted, it defaults to the same as the user.
-        def cache_volume(key:, source: nil, sharing: nil, owner: nil)
-          CacheVolume.new(@query.select("cacheVolume", key:, source:, sharing:, owner:))
+        # @param mergeable Whether a file of one copy of this volume may be added to a copy that lacks it.  When Dagger Cloud starts a check on a new engine, it fills the volume from the copies that earlier runs saved. If this is true and several copies are available, as when a check was split over several engines, the volume gets the files of all of them. A file that several copies have stays as the first copy has it.  Set it for volumes whose files stand alone: downloads, and caches that store each entry under a hash.  Do not set it for volumes whose files have to match each other, such as the incremental build state of tsc.  It is part of the volume's identity, as sharing and owner are: the volume with this set and the volume with the same key without it are two volumes. Adding it to a volume that has been used starts a new, empty volume.
+        def cache_volume(key:, source: nil, sharing: nil, owner: nil, mergeable: nil)
+          CacheVolume.new(@query.select("cacheVolume", key:, source:, sharing:, owner:, mergeable:))
         end
 
         # Constructs an engine-managed volume backed by operator-provided storage beneath the configured engine state root.
@@ -125,6 +139,20 @@ module Dagger
           Secret.new(@query.select("setSecret", name:, plaintext:).reevaluate)
         end
 
+        # Ask the user a question.
+        #
+        # Nothing is asked until an answer is selected from the returned Prompt, in the terminal of the client running the session, which shows who asks: the agent, module and function, as the engine knows them.
+        #
+        # Answers are remembered for the session, per asking module, message and kind of answer (and, for a choice, the choices offered).
+        #
+        # A module function that asks is never reused for another call. Calls on an object it returns are cached by the function call, though: a function returning an object built from an answer should declare a per-session (or never) cache policy, so another session gets its own.
+        # @param message The question, as Markdown.
+        # @param key Remember answers beyond the session under this key, in the user's configuration (prompt-answers.json in Dagger's configuration directory, where they can be removed), for the asking module only. The user is told so when asked.  Only modules loaded from git are remembered so; secrets never are.
+        # @note Experimental: Prompt APIs are likely to change.
+        def prompt(message:, key: nil)
+          Prompt.new(@query.select("prompt", message:, key:))
+        end
+
         # Queries the host environment.
         def host
           Host.new(@query.select("host"))
@@ -144,6 +172,16 @@ module Dagger
         # The default platform of the engine.
         def default_platform
           Platform.new(@query.select("defaultPlatform").execute)
+        end
+
+        # Allocate a socket listener and return its ID. The SDK registers the server separately.
+        def socket_listener
+          @query.select("socketListener").execute_node(SocketListener)
+        end
+
+        # A service with no endpoints. Add endpoints with Service.withEndpoint.
+        def service
+          Service.new(@query.select("service"))
         end
 
         # Create a new module source instance from a source ref string
@@ -251,6 +289,19 @@ module Dagger
         # @note Experimental: LLM support is not yet stabilized
         def llm_content
           LLMContent.new(@query.select("llmContent"))
+        end
+
+        # Look up a live agent by its runtime handle, in this session or any other session of the engine.
+        #
+        # The handle is the capability: any client of the engine that holds an agent's handle may address it, as published on its loop span as dagger.io/agent.id. Fails if the handle names no live agent: one that was never spawned or restored, or whose owning session has ended. An agent of this session is found first; otherwise a handle restored into more than one other session is ambiguous, and refused.
+        #
+        # The agent still lives in, and dies with, the session that spawned it: messages sent from here are consumed by its loop in that session, and traced there. The returned agent stays bound to that one instance; once its session ends, it names no live agent, even if another session restores the same handle. Verbs that exchange session-bound values with an agent of another session (seed, snapshot, reseed, notify across sessions) are not supported yet: read its conversation with messages, transcript, lastReply and tokenUsage instead. Blocking waits across sessions are not checked for deadlock cycles.
+        #
+        # Unlike LLM.agent, which reconstructs an agent value without checking it, this is the checked lookup.
+        # @param handle The opaque runtime handle minted by the spawn that created the agent.
+        # @note Experimental: Agent APIs are likely to change.
+        def agent(handle:)
+          Agent.new(@query.select("agent", handle:))
         end
 
         # Initialize a JSON value

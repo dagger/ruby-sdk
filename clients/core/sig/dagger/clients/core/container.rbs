@@ -9,7 +9,7 @@ module Dagger
         include Syncer
         def self.graphql_name: () -> ::String
         def sync: () -> Container
-        def from: (address: ::String, ?version: ::String?, ?registry_service: Service?, ?protocol: RegistryProtocol?, ?insecure_skip_tls_verify: bool?, ?no_lock: bool?) -> Container
+        def from: (address: ::String, ?version: ::String?, ?registry_service: Service?, ?protocol: RegistryProtocol?, ?insecure_skip_tls_verify: bool?, ?no_lock: bool?, ?registry_auth_provider: ContainerRegistryAuthProvider?) -> Container
         def rootfs: () -> Directory
         def with_rootfs: (directory: Directory) -> Container
         def directory: (path: ::String, ?expand: bool?, ?resolve_broken_symlinks: bool?) -> Directory
@@ -71,7 +71,7 @@ module Dagger
         def with_symlink: (target: ::String, link_name: ::String, ?expand: bool?) -> Container
         def with_annotation: (name: ::String, value: ::String) -> Container
         def without_annotation: (name: ::String) -> Container
-        def publish: (address: ::String, ?platform_variants: ::Array[::Dagger::Type]?, ?forced_compression: ImageLayerCompression?, ?media_types: ImageMediaTypes?, ?registry_service: Service?, ?protocol: RegistryProtocol?, ?insecure_skip_tls_verify: bool?, ?source_date_epoch: ::Integer?) -> ::String
+        def publish: (address: ::String, ?platform_variants: ::Array[::Dagger::Type]?, ?forced_compression: ImageLayerCompression?, ?media_types: ImageMediaTypes?, ?registry_service: Service?, ?protocol: RegistryProtocol?, ?insecure_skip_tls_verify: bool?, ?source_date_epoch: ::Integer?, ?registry_auth_provider: ContainerRegistryAuthProvider?) -> ::String
         def platform: () -> Platform
         def export: (path: ::String, ?platform_variants: ::Array[::Dagger::Type]?, ?forced_compression: ImageLayerCompression?, ?media_types: ImageMediaTypes?, ?expand: bool?, ?source_date_epoch: ::Integer?) -> ::String
         def export_image: (name: ::String, ?platform_variants: ::Array[::Dagger::Type]?, ?forced_compression: ImageLayerCompression?, ?media_types: ImageMediaTypes?, ?source_date_epoch: ::Integer?) -> nil
@@ -82,8 +82,10 @@ module Dagger
         def image_ref: () -> ::String
         def manifest: (?forced_compression: ImageLayerCompression?, ?media_types: ImageMediaTypes?) -> File
         def layer: (id: ::String, ?forced_compression: ImageLayerCompression?, ?media_types: ImageMediaTypes?) -> File
-        def with_exposed_port: (port: ::Integer, ?protocol: NetworkProtocol?, ?description: ::String?, ?experimental_skip_healthcheck: bool?) -> Container
+        def with_exposed_port: (port: ::Integer, ?protocol: NetworkProtocol?, ?description: ::String?, ?experimental_skip_healthcheck: bool?, ?name: ::String?) -> Container
         def without_exposed_port: (port: ::Integer, ?protocol: NetworkProtocol?) -> Container
+        def with_exposed_unix_socket: (path: ::String) -> Container
+        def without_exposed_unix_socket: (path: ::String) -> Container
         def exposed_ports: () -> ::Array[Port]
         def with_service_binding: (alias_: ::String, service: Service) -> Container
         def with_default_terminal_cmd: (args: ::Array[::String], ?disable_dagger_in_dagger: bool?, ?experimental_privileged_nesting: bool?, ?insecure_root_capabilities: bool?) -> Container
@@ -95,7 +97,9 @@ module Dagger
         def experimental_with_gpu: (devices: ::Array[::String]) -> Container
         def experimental_with_all_gpus: () -> Container
         def as_service: (?args: ::Array[::String]?, ?use_entrypoint: bool?, ?disable_dagger_in_dagger: bool?, ?experimental_privileged_nesting: bool?, ?dagger_in_dagger_new_session: bool?, ?insecure_root_capabilities: bool?, ?expand: bool?, ?no_init: bool?) -> Service
-        def up: (?random: bool?, ?ports: ::Array[PortForward]?, ?args: ::Array[::String]?, ?use_entrypoint: bool?, ?disable_dagger_in_dagger: bool?, ?experimental_privileged_nesting: bool?, ?dagger_in_dagger_new_session: bool?, ?insecure_root_capabilities: bool?, ?expand: bool?, ?no_init: bool?) -> nil
+        def as_stdio_server: (?args: ::Array[::String]?, ?use_entrypoint: bool?, ?disable_dagger_in_dagger: bool?, ?dagger_in_dagger_new_session: bool?, ?insecure_root_capabilities: bool?, ?expand: bool?, ?no_init: bool?) -> ServiceEndpoint
+        def up: (?random: bool?, ?ports: ::Array[PortForward]?, ?args: ::Array[::String]?, ?use_entrypoint: bool?, ?disable_dagger_in_dagger: bool?, ?experimental_privileged_nesting: bool?, ?dagger_in_dagger_new_session: bool?, ?insecure_root_capabilities: bool?, ?expand: bool?, ?no_init: bool?, ?all_interfaces: bool?) -> nil
+        def with_service_endpoint_variable: (name: ::String, alias_: ::String, endpoint: ::String, ?scheme: ::String?) -> Container
       end
     end
   end
