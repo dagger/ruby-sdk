@@ -31,14 +31,6 @@ class ClientTest < Minitest::Test
     assert_includes files.fetch("lib/dagger/clients/greeter/target.rb"), 'PIN = "0123abc".freeze'
   end
 
-  def test_core_is_checked_before_any_core_type_is_named
-    index = client_files.fetch("lib/dagger/clients/greeter.rb")
-    check = index.index("::Dagger::Client.check_core(NAME, CORE_DIGEST, ::Dagger::Clients::Core::CORE_DIGEST)")
-
-    assert check
-    assert_operator check, :<, index.index("autoload")
-  end
-
   def test_core_types_are_named_from_the_top_level
     greeter = client_files.fetch("lib/dagger/clients/greeter/greeter.rb")
 

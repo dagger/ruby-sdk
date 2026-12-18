@@ -142,7 +142,7 @@ class E2E
     check_includes(root.file(path: "Gemfile.lock").contents, "dagger-clients-dep", "the lock misses the client")
     check(root.file(path: "clients/dep/.dagger-generated").contents == "client", "the member is not marked a client")
     target = root.file(path: "clients/dep/lib/dagger/clients/dep/target.rb").contents
-    digest = ws.file(path: "/lib/ruby_sdk/scope.rb").contents[/LIBRARIES_CORE_DIGEST = "([^"]+)"/, 1]
+    digest = core_digest(ws.directory(path: "/"))
     [%(NAME = "dep"), %(REF = "/#{DEP}"), "PIN = nil", %(CORE_DIGEST = "#{digest}")].each do |want|
       check_includes(target, want, "the client's target")
     end

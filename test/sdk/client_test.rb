@@ -84,14 +84,6 @@ class ClientTest < Minitest::Test
     end
   end
 
-  def test_a_client_for_another_core_is_refused_unless_types_are_registering
-    assert_raises(Dagger::StaleClientError) { Dagger::Client.check_core("lib", "sha256:a", "sha256:b") }
-    _out, err = capture_io { Dagger::Client.registering { Dagger::Client.check_core("lib", "sha256:a", "sha256:b") } }
-
-    assert_match(/generated for core sha256:a, but the installed core is sha256:b/, err)
-    assert_nil Dagger::Client.check_core("lib", "sha256:a", "sha256:a")
-  end
-
   def test_neither_core_nor_the_client_roots_is_a_declared_client
     loaded = Gem.loaded_specs.dup
     Gem.loaded_specs.replace("dagger-sdk" => nil, "dagger-clients-core" => nil, "dagger-clients-roots" => nil)

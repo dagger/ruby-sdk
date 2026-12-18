@@ -43,7 +43,7 @@ module Dagger
       # module's name, in a file: module code may print as it loads.
       def objects(options)
         output = options.fetch(:output) { raise Error, USAGE }
-        ::Dagger::Client.registering { load_module(options) }
+        load_module(options)
         ::FileUtils.mkdir_p(::File.dirname(output))
         ::File.write(output, JSON.generate(Mod.registry.objects.map { Mod.registry.type_name(it) }))
       end
@@ -51,7 +51,7 @@ module Dagger
       def entrypoint(options)
         output = options.fetch(:output) { raise Error, USAGE }
         client_version = options.fetch(:client_version) { raise Error, USAGE }
-        name = ::Dagger::Client.registering { load_module(options) }
+        name = load_module(options)
         Entrypoint.write(Mod.registry.describe(options[:main_object]), name:, output:, client_version:)
         ::File.write(::File.join(output, "module.rbs"), Entrypoint.render_rbs(Mod.registry))
       end

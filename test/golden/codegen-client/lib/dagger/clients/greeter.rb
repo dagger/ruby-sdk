@@ -7,9 +7,6 @@ require "dagger/clients/greeter/target"
 module Dagger
   module Clients
     module Greeter
-      # Before any core type loads: a core that lacks one must fail as stale, not as missing.
-      ::Dagger::Client.check_core(NAME, CORE_DIGEST, ::Dagger::Clients::Core::CORE_DIGEST)
-
       TARGET = ::Dagger::Client::Target.new(name: NAME, ref: REF, pin: PIN)
 
       autoload :Greeter, "dagger/clients/greeter/greeter"

@@ -20,8 +20,6 @@ class RubySdk
     EVAL_LINE = %(eval_gemfile "dagger.gemfile").freeze
     SDK_FILES = %w[dagger-sdk.gemspec LICENSE .dagger-generated lib/**/*.rb sig/**/*.rbs exe/*].freeze
     LIBRARIES_VERSION = "1.0.0.beta.33".freeze
-    # The CORE_DIGEST of dagger-clients-core at LIBRARIES_VERSION, which each client checks at load.
-    LIBRARIES_CORE_DIGEST = "sha256:bb3a012e9b53d5cc11b57d2cfc52c437cc57f9d60f0d7e7afda75ba6e3549088".freeze
     # The entrypoint the library renders runs sdk/exe/dagger-mod.
     DAGGER_MOD = %(#!/usr/bin/env ruby\nload Gem.bin_path("dagger-sdk", "dagger-mod")\n).freeze
     GEMFILE = %(source "https://rubygems.org"\n\n#{EVAL_LINE}\n).freeze
@@ -394,21 +392,11 @@ class RubySdk
                end
       digest = core.file(path: "lib/dagger/clients/core.rb").contents[/CORE_DIGEST = "([^"]+)"/, 1] or
         raise Error, "the generated core carries no CORE_DIGEST"
-      check_published_core(digest, members)
       members.each do |member|
         target = target.with_new_directory(path: at("clients/#{member.dir}"), source: client_member(member, digest))
       end
       target.with_new_directory(path: at("clients/roots"), source: roots_member(members))
             .with_new_file(path: at("dagger.gemfile"), contents: dagger_gemfile(members))
-    end
-
-    def check_published_core(digest, members)
-      return if @generate_libraries || members.empty? || digest == LIBRARIES_CORE_DIGEST
-
-      raise Error, "#{@path}: the engine serves the core #{digest}, but dagger-clients-core #{LIBRARIES_VERSION} " \
-                   "is #{LIBRARIES_CORE_DIGEST}, so the scope's clients would not load; vendor the core with " \
-                   "generateLibraries = true under [sdks.ruby.scopes.\"#{@path}\".settings] in dagger.toml, " \
-                   "then run dagger generate again"
     end
 
     def stand_in
