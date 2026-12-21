@@ -29,8 +29,8 @@ include = [
 [runtime]
 source = "dang"
 
-# sdk-helpers v1.0.15, by commit: a version query or a tag records its lookups in
+# sdk-helpers v1.0.16, by commit: a version query or a tag records its lookups in
 # the dagger.lock of whatever workspace loads this module.
 [[dependencies]]
 name = "sdk-helpers"
-source = "github.com/dagger/sdk-helpers@d5be4cc16c8d73c8771d76800430314593b6cd39"
+source = "github.com/dagger/sdk-helpers@c28ce7c751e8f6b21d9f1a7fd71efe856c146c6b"

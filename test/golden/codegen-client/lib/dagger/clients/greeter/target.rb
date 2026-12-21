@@ -6,7 +6,7 @@ module Dagger
       NAME = "greeter".freeze
       REF = "/.dagger/modules/greeter".freeze
       PIN = nil
-      CORE_DIGEST = "sha256:bb3a012e9b53d5cc11b57d2cfc52c437cc57f9d60f0d7e7afda75ba6e3549088".freeze
+      CORE_DIGEST = "sha256:30dbaff7226dcf765a04514b7f2ba352aa17eed5541338ac2fe574bc64883f3b".freeze
     end
   end
 end

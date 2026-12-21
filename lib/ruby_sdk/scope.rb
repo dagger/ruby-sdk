@@ -19,7 +19,7 @@ class RubySdk
     MARKER = ".dagger-generated".freeze
     EVAL_LINE = %(eval_gemfile "dagger.gemfile").freeze
     SDK_FILES = %w[dagger-sdk.gemspec LICENSE .dagger-generated lib/**/*.rb sig/**/*.rbs exe/*].freeze
-    LIBRARIES_VERSION = "1.0.0.beta.33".freeze
+    LIBRARIES_VERSION = "1.0.0.beta.34".freeze
     # The entrypoint the library renders runs sdk/exe/dagger-mod.
     DAGGER_MOD = %(#!/usr/bin/env ruby\nload Gem.bin_path("dagger-sdk", "dagger-mod")\n).freeze
     GEMFILE = %(source "https://rubygems.org"\n\n#{EVAL_LINE}\n).freeze
