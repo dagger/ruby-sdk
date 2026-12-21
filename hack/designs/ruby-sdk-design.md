@@ -318,7 +318,7 @@ check does not read. `dagger call ruby-sdk mod --path <module> steep` checks one
 
 ## The engine
 
-The SDK requires Dagger v1.0.0-beta.26 or later, which evaluates the
+The SDK requires Dagger v1.0.0 or later, which evaluates the
 entrypoint's `sources`, and checks no engine version: it runs on whatever
 engine it is given. A feature is checked by its schema where generation can
 see it: a module with gems outside its directory builds from

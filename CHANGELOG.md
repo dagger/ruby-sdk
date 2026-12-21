@@ -5,7 +5,7 @@ repository's tags.
 
 ## Unreleased
 
-The first release. It requires Dagger v1.0.0-beta.26 or later.
+The first release. It requires Dagger v1.0.0 or later.
 
 ### Added
 

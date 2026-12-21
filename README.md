@@ -18,7 +18,7 @@ other modules from Ruby: from a module, or from a plain Ruby program.
 
 ## Requirements
 
-- Dagger v1.0.0-beta.26 or later, its CLI and engine. The SDK checks no
+- Dagger v1.0.0 or later, its CLI and engine. The SDK checks no
   version: on an older engine, what it lacks fails where it is used.
 - No Ruby on the host for modules: they build in containers, on the SDK's
   pinned Ruby 4.0 image, or on `ruby:<version>` with a `.ruby-version`. A

@@ -72,7 +72,7 @@ cd "$ws" && dagger module install ./ruby-sdk
 
 ## Engines
 
-The SDK requires Dagger v1.0.0-beta.26 or later. That is documentation only:
+The SDK requires Dagger v1.0.0 or later. That is documentation only:
 nothing checks the version.
 
 - A custom engine: set `DAGGER_ENGINE` to it and run the checks. Its nested
