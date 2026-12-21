@@ -1243,6 +1243,47 @@
             ]
           },
           {
+            "name": "edit",
+            "description": "Replace the text of a message you sent, keeping its ref, queue position and content blocks.\n\nReturns true if edited, false if the agent already took the message from its mailbox or discarded it. Edits never enqueue another message. Conversation history and already resolved replies are unchanged.\n\nOnly the original sender can edit pending mail. Non-agent callers share the user identity. Lifecycle events cannot be edited.",
+            "type": {
+              "kind": "NON_NULL",
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Boolean"
+              }
+            },
+            "args": [
+              {
+                "name": "message",
+                "description": "Replacement for the message argument of send. Pass an empty string to clear the text.",
+                "defaultValue": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String"
+                  }
+                },
+                "directives": [],
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "isDeprecated": false,
+            "deprecationReason": null,
+            "directives": [
+              {
+                "name": "experimental",
+                "args": [
+                  {
+                    "name": "reason",
+                    "value": "\"Agent APIs are likely to change.\""
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "name": "ref",
             "description": "The message's short ref within the receiving agent's runtime, e.g. \"#3\".\n\nThis is the deterministic token the recipient's attribution header shows and a reply's replyTo names — quote it when telling the recipient what to answer.",
             "type": {
@@ -22352,6 +22393,21 @@
             "directives": []
           },
           {
+            "name": "userDefaults",
+            "description": "User-defined defaults read from local .env files",
+            "type": {
+              "kind": "NON_NULL",
+              "ofType": {
+                "kind": "OBJECT",
+                "name": "EnvFile"
+              }
+            },
+            "args": [],
+            "isDeprecated": false,
+            "deprecationReason": null,
+            "directives": []
+          },
+          {
             "name": "digest",
             "description": "A content-hash of the module source. Module sources with the same digest will output the same generated context and convert into the same module instance.",
             "type": {
@@ -23546,21 +23602,6 @@
                 ]
               }
             ]
-          },
-          {
-            "name": "userDefaults",
-            "description": "User-defined defaults read from local .env files",
-            "type": {
-              "kind": "NON_NULL",
-              "ofType": {
-                "kind": "OBJECT",
-                "name": "EnvFile"
-              }
-            },
-            "args": [],
-            "isDeprecated": false,
-            "deprecationReason": null,
-            "directives": []
           },
           {
             "name": "configClients",
@@ -26520,7 +26561,7 @@
           },
           {
             "name": "prompt",
-            "description": "Ask the user a question.\n\nNothing is asked until an answer is selected from the returned Prompt, in the terminal of the client running the session, which shows who asks: the agent, module and function, as the engine knows them.\n\nAnswers are remembered for the session, per asking module, message and kind of answer (and, for a choice, the choices offered).\n\nA module function that asks is never reused for another call. Calls on an object it returns are cached by the function call, though: a function returning an object built from an answer should declare a per-session (or never) cache policy, so another session gets its own.",
+            "description": "Ask the user a question.\n\nNothing is asked until an answer is selected from the returned Prompt, in the terminal of the client running the session, which shows who asks: the agent, module and function, as the engine knows them.\n\nAnswers are remembered for the session, per asking module, message and kind of answer (and, for a choice, the choices offered).\n\nA module function that asks is never reused for another call, and neither is what it returns: calls on an object it returns are made again for each call of the function.",
             "type": {
               "kind": "NON_NULL",
               "ofType": {
@@ -36223,5 +36264,5 @@
       }
     ]
   },
-  "__schemaVersion": "v1.0.0-beta.33"
+  "__schemaVersion": "v1.0.0-beta.34"
 }

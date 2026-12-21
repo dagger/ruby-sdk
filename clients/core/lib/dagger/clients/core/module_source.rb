@@ -25,6 +25,11 @@ module Dagger
           @query.select("originalSubpath").execute
         end
 
+        # User-defined defaults read from local .env files
+        def user_defaults
+          EnvFile.new(@query.select("userDefaults"))
+        end
+
         # A content-hash of the module source. Module sources with the same digest will output the same generated context and convert into the same module instance.
         def digest
           @query.select("digest").execute
@@ -287,11 +292,6 @@ module Dagger
         # @deprecated Legacy dagger.json field. Generic module loading no longer honors it; use workspace modules in dagger.toml instead.
         def toolchains
           @query.select("toolchains").execute_object_list(ModuleSource)
-        end
-
-        # User-defined defaults read from local .env files
-        def user_defaults
-          EnvFile.new(@query.select("userDefaults"))
         end
 
         # The clients generated for the module.

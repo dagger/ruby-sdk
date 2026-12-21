@@ -10,6 +10,7 @@ module Dagger
         def sync: () -> ModuleSource
         def source_subpath: () -> ::String
         def original_subpath: () -> ::String
+        def user_defaults: () -> EnvFile
         def digest: () -> ::String
         def with_source_subpath: (path: ::String) -> ModuleSource
         def with_name: (name: ::String) -> ModuleSource
@@ -55,7 +56,6 @@ module Dagger
         def dependencies: () -> ::Array[ModuleSource]
         def blueprint: () -> ModuleSource
         def toolchains: () -> ::Array[ModuleSource]
-        def user_defaults: () -> EnvFile
         def config_clients: () -> ::Array[ModuleConfigClient]
         def source_root_subpath: () -> ::String
         def context_directory: () -> Directory

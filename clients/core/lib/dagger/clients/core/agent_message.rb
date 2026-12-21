@@ -19,6 +19,17 @@ module Dagger
           AgentMessageDelivery.from_name(@query.select("delivery").execute)
         end
 
+        # Replace the text of a message you sent, keeping its ref, queue position and content blocks.
+        #
+        # Returns true if edited, false if the agent already took the message from its mailbox or discarded it. Edits never enqueue another message. Conversation history and already resolved replies are unchanged.
+        #
+        # Only the original sender can edit pending mail. Non-agent callers share the user identity. Lifecycle events cannot be edited.
+        # @param message Replacement for the message argument of send. Pass an empty string to clear the text.
+        # @note Experimental: Agent APIs are likely to change.
+        def edit(message:)
+          @query.select("edit", message:).execute
+        end
+
         # The message's short ref within the receiving agent's runtime, e.g. "#3".
         #
         # This is the deterministic token the recipient's attribution header shows and a reply's replyTo names — quote it when telling the recipient what to answer.
