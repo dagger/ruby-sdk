@@ -72,6 +72,6 @@ type RubyHalf {
       .withWorkdir("/src")
       .withDirectory("/src", dependencies)
       .withExec(["bundle", "install"])
-      .withDirectory("/src", source)
+      .withDirectory("/src", source, include: ["Gemfile", "Gemfile.lock", "dagger.gemfile", "lib", "sdk", "clients"])
   }
 }

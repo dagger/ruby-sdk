@@ -26,8 +26,10 @@ or a plain project.
 
 The SDK module's source is the whole repository: a native manifest has no
 `include`. Its `dang.toml` declares the Dagger version and the sdk-helpers
-client. No `.gitignore` rule may match the Dang files, the manifests or the
-Gemfiles: the engine applies `.gitignore` when it loads the module.
+client. The Ruby half's exec mounts what it reads from disk: the Gemfiles,
+`lib/`, `sdk/` and `clients/`. No `.gitignore` rule may match the Dang files,
+the manifests or the Gemfiles: the engine applies `.gitignore` when it loads
+the module.
 `ruby-sdk.dang` declares the API, and a unit test keeps `RubySdk`'s public
 methods equal to it. The Ruby half is the plain scope `.` of this
 repository's `dagger.toml`: an edit to `lib/` runs at once; after an edit to

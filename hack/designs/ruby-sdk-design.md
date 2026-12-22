@@ -49,9 +49,11 @@ declares the API:
 `findClientRoot`, `generateScope`, the `steep` check and `mod(path:).steep`.
 Each runs the Ruby half, `lib/ruby_sdk.rb`, in an exec on the pinned Ruby
 image (`images/ruby/Dockerfile`), with the request on stdin, objects by ID and
-the result in a file (`ruby-half.dang`). The SDK module reads its own files
-from `currentModule.source`, never from the caller's workspace, which holds
-the SDK only when the SDK sits in it.
+the result in a file (`ruby-half.dang`). The exec mounts the files it reads
+from disk alone: the Gemfiles, `lib/`, `sdk/` and `clients/`. An edit
+elsewhere in the repository keeps its cache. The SDK module reads its other
+files from `currentModule.source`, never from the caller's workspace, which
+holds the SDK only when the SDK sits in it.
 
 ## Generation
 
