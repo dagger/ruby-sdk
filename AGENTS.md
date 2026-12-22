@@ -13,7 +13,7 @@ or a plain project.
 
 | Path | What it holds |
 | --- | --- |
-| `ruby-sdk.dang`, `ruby-half.dang`, `mod.dang`, `libraries.dang` | The SDK module: a thin Dang wrapper (`[runtime] source = "dang"` in `dagger-module.toml`). `ruby-sdk.dang` declares the API; `ruby-half.dang` runs `lib/ruby_sdk.rb` in an exec on the pinned image; `libraries.dang` builds the gems a Dagger release publishes |
+| `ruby-sdk.dang`, `ruby-half.dang`, `mod.dang`, `libraries.dang` | The SDK module: a thin native Dang module, whose `dagger-module.toml` and `dang.toml` dang-sdk generates from the scope `.` of `[sdks.dang]`. `ruby-sdk.dang` declares the API; `ruby-half.dang` runs `lib/ruby_sdk.rb` in an exec on the pinned image; `libraries.dang` builds the gems a Dagger release publishes |
 | `lib/ruby_sdk/` | Generation (`scope.rb`), the Steep check (`steep.rb`), annotation parsing (`signatures.rb`), gems outside a module (`resources.rb`), the client generator (`codegen/`) |
 | `sdk/` | The `dagger-sdk` gem, which a scope installs from RubyGems or, with `generateLibraries`, vendors: sessions, the query builder, and `Dagger::Mod`, the module runtime that also renders `main.dang`, `types.dang` and `build.dang` |
 | `clients/` | The SDK module's own generated core and roots clients, from the plain scope `.` |
@@ -24,9 +24,12 @@ or a plain project.
 | `.dagger/modules/e2e/` | The end-to-end harness, itself a generated Ruby module, and the generators of the schema fixture, the goldens and the root's plain scope; its fixture scopes are sources only |
 | `hack/` | The development image (`dev.Dockerfile`, `tools/`) and the design note |
 
-The SDK module's `include` (`dagger-module.toml`) lists what its exec reads:
-the Dang files, the Gemfiles, `lib/`, `sdk/`, `clients/`, `templates/` and
-`images/`. `test/`, `hack/`, `sig/` and `.dagger/` are not part of it.
+The SDK module's source is the whole repository: a native manifest has no
+`include`. Its `dang.toml` declares the Dagger version and the sdk-helpers
+client. The Ruby half's exec mounts what it reads from disk: the Gemfiles,
+`lib/`, `sdk/` and `clients/`. No `.gitignore` rule may match the Dang files,
+the manifests or the Gemfiles: the engine applies `.gitignore` when it loads
+the module.
 `ruby-sdk.dang` declares the API, and a unit test keeps `RubySdk`'s public
 methods equal to it. The Ruby half is the plain scope `.` of this
 repository's `dagger.toml`: an edit to `lib/` runs at once; after an edit to
@@ -64,7 +67,7 @@ directory, with the SDK installed by path:
 
 ```sh
 ws=$(mktemp -d) && git -C "$ws" init -q
-rsync -a --relative dagger-module.toml ruby-sdk.dang ruby-half.dang mod.dang libraries.dang Gemfile Gemfile.lock \
+rsync -a --relative dagger-module.toml dang.toml ruby-sdk.dang ruby-half.dang mod.dang libraries.dang Gemfile Gemfile.lock \
   dagger.gemfile lib sdk clients templates images "$ws/ruby-sdk/"
 cd "$ws" && dagger module install ./ruby-sdk
 # then each command of the README's Quickstart; a second dagger generate changes nothing
@@ -72,13 +75,13 @@ cd "$ws" && dagger module install ./ruby-sdk
 
 ## Engines
 
-The SDK requires Dagger v1.0.0-beta.26 or later. That is documentation only:
+The SDK requires Dagger v1.0.0 or later. That is documentation only:
 nothing checks the version.
 
 - A custom engine: set `DAGGER_ENGINE` to it and run the checks. Its nested
   CLI is its own.
-- No `dagger.lock` is committed, and nothing here writes one. An ad-hoc
-  `container | from` at a workspace's root does: delete it.
+- `dagger.lock` pins dang-sdk and sdk-helpers. An ad-hoc `container | from`
+  at a workspace's root adds to it: revert that.
 - Bundler's cache is the `ruby-sdk-bundle` cache volume, with a directory per
   module. Bundler names its temporary files by process ID, which repeats
   across containers: builds that share one directory fail at once.
@@ -115,8 +118,8 @@ A module's `sdk/entrypoint/dang.toml` is the user's despite the marker on
 - `RubySdk.targetVersion` in `ruby-sdk.dang` is the one Dagger version of what
   generation writes: clients' API view, the entrypoint's
   `DAGGER_CLIENT_VERSION`, and `sdk/entrypoint/dang.toml`. `RubyHalf`'s
-  `clientVersion` is a separate channel: the manifest's `engineVersion`, for
-  the Ruby half's own process. The Dang wrapper writes `dang.toml` through
+  `clientVersion` is a separate channel: the Dagger version of the root
+  `dang.toml`, for the Ruby half's own process. The Dang wrapper writes `dang.toml` through
   `sdk-helpers`, which merges the existing file and reports its errors.
 - dagger/dagger's release builds the two published gems with `libraries.dist`
   at a pinned commit of this repository, and checks them with

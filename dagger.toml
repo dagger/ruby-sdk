@@ -8,6 +8,9 @@ source = "."
 [modules.e2e]
 source = ".dagger/modules/e2e"
 
+[modules.dang-sdk]
+source = "dagger.io/sdk/dang"
+
 [sdks.ruby]
 module = "ruby-sdk"
 
@@ -19,3 +22,11 @@ module = "ruby-sdk"
 is-module = true
 name = "e2e"
 clients = ["."]
+
+[sdks.dang]
+module = "dang-sdk"
+
+[sdks.dang.scopes."."]
+is-module = true
+name = "ruby-sdk"
+clients = ["github.com/dagger/sdk-helpers@v1.0.16"]

@@ -18,7 +18,7 @@ other modules from Ruby: from a module, or from a plain Ruby program.
 
 ## Requirements
 
-- Dagger v1.0.0-beta.26 or later, its CLI and engine. The SDK checks no
+- Dagger v1.0.0 or later, its CLI and engine. The SDK checks no
   version: on an older engine, what it lacks fails where it is used.
 - No Ruby on the host for modules: they build in containers, on the SDK's
   pinned Ruby 4.0 image, or on `ruby:<version>` with a `.ruby-version`. A
@@ -162,7 +162,7 @@ dang = "2.1"
 [imports]
 
 [imports.Dagger]
-dagger = "v1.0.0-beta.34"
+dagger = "v1.0.0"
 ```
 
 The module's `DAGGER_CLIENT_VERSION`, its entrypoint's declaration and its
@@ -595,7 +595,7 @@ path gems, so a module runs the SDK it was generated with until it is
 generated again.
 
 A scope installs `dagger-sdk` and `dagger-clients-core` from RubyGems at
-exactly the version of the Dagger release the SDK targets, `1.0.0.beta.34`
+exactly the version of the Dagger release the SDK targets, `1.0.0`
 (`LIBRARIES_VERSION` in `lib/ruby_sdk/scope.rb`). `dagger.gemfile` names both
 gems at that version.
 `sdk/` keeps its marker, `exe/dagger-mod`, which loads the gem's own, and a
@@ -626,7 +626,7 @@ A Dagger version maps to a gem version with each `-` replaced by `.`:
 v1.0.0-beta.34 is `1.0.0.beta.34`.
 
 ```ruby
-gem "dagger-clients-core", "1.0.0.beta.34"
+gem "dagger-clients-core", "1.0.0"
 ```
 
 ```ruby

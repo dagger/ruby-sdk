@@ -16,7 +16,7 @@ class SteepTest < Minitest::Test
   # The SDK module's own root, a plain scope with a client, a module of
   # another SDK on a Dang entrypoint, and a module without a Gemfile.
   OTHERS = {
-    "dagger-module.toml" => %(name = "ruby-sdk"\n\n[runtime]\nsource = "dang"\n), "Gemfile" => "",
+    "dagger-module.toml" => %(name = "ruby-sdk"\n), "Gemfile" => "",
     "sdk/.dagger-generated" => "sdk\n",
     "plain/Gemfile" => "", "plain/sdk/.dagger-generated" => "sdk\n",
     "python/dagger-module.toml" => %(name = "python"\n\n[entrypoint]\nkind = "dang"\nsource = "./sdk/entrypoint"\n),
