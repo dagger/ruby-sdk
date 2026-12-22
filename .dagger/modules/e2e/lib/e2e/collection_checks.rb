@@ -68,7 +68,8 @@ class E2E
     call = ->(*args) { JSON.parse(cli(ground, "-m", COLLECTIONS, "call", "--json", *args).stdout) }
     selected = call.call("artifacts", "--ws", ".", "dimensions")
     read = call.call("dimensions", "--ws", ".")
-    check(selected.empty? && selected == read, "artifacts gave #{selected.inspect}, read #{read.inspect}")
+    # The workspace has two SDKs, ruby and dang, whose generators form a matrix by module.
+    check(selected == %w[module] && selected == read, "artifacts gave #{selected.inspect}, read #{read.inspect}")
   end
 
   private
