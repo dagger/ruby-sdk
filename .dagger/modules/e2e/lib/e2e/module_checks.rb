@@ -220,7 +220,10 @@ class E2E
   def generated_up_to_date_check(ws:)
     ws = fixtures(ws)
     before = tree(ws)
-    after = cli(playground(ws, before), "generate", "-y").directory(path: PLAYGROUND).filter(exclude: [".git"])
+    # A Workspace hides dagger.lock, so the playground starts without one and
+    # resolving dang-sdk writes it.
+    after = cli(playground(ws, before), "generate", "-y").directory(path: PLAYGROUND)
+                                                         .filter(exclude: [".git", "dagger.lock"])
     changes = after.changes(from: before)
     check(changes.is_empty, "dagger generate changed the tree: #{paths(changes)}")
   end

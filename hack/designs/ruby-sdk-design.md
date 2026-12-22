@@ -36,8 +36,13 @@ graph LR
 
 ## The SDK module
 
-The SDK module is a Dang module, `[runtime] source = "dang"`, as the Python
-and Java SDK modules are. A Ruby SDK module would need a generated entrypoint
+The SDK module is a native Dang module, as the Java SDK module is since
+dagger/java-sdk#62. Its `dagger-module.toml` holds its name only. Its
+`dang.toml` declares the Dagger version, v1.0.0, and its sdk-helpers client.
+dang-sdk generates both from the scope `.` of `[sdks.dang]` in this
+repository's `dagger.toml`, and `dagger.lock` pins dang-sdk and sdk-helpers.
+A native manifest has no `include`, so the module's source is the whole
+repository. A Ruby SDK module would need a generated entrypoint
 of its own, so the SDK would generate itself before it could run; the Dang
 wrapper needs none, and runs the Ruby half in a plain exec. `ruby-sdk.dang`
 declares the API:
@@ -70,7 +75,7 @@ sequenceDiagram
   generation writes. The request carries it to `Scope`, which selects the
   clients' schema view with it and passes it to `dagger-mod entrypoint`, whose
   `main.dang` sets `DAGGER_CLIENT_VERSION` before the module's exec. The Ruby
-  half's own process keeps the manifest's `engineVersion`.
+  half's own process keeps the Dagger version of the SDK module's `dang.toml`.
 - The Dang wrapper writes `sdk/entrypoint/dang.toml` with `sdk-helpers`, from the
   file in the workspace it received, because the Ruby half replaces `sdk/` whole.
   sdk-helpers merges that file and reports its errors. A plain scope gets no

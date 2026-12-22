@@ -36,8 +36,8 @@ type RubyHalf {
       moduleSource: currentModule.source.id,
     }})
     # A nested client in a plain exec gets the API view the engine decides:
-    # DAGGER_CLIENT_VERSION asks for the manifest's engineVersion instead, on an
-    # engine that reads it.
+    # DAGGER_CLIENT_VERSION asks for the Dagger version of dang.toml instead, on
+    # an engine that reads it.
     runtime
       .withEnvVariable("DAGGER_CLIENT_VERSION", clientVersion)
       .withExec(["ruby", "-rbundler/setup", "lib/ruby_sdk/call.rb", "/dagger/result.json"], stdin: request)
@@ -45,7 +45,7 @@ type RubyHalf {
       .contents
   }
 
-  # The manifest's engineVersion, which a unit test keeps it equal to.
+  # The Dagger version of dang.toml, which a unit test keeps it equal to.
   let clientVersion: String! = "v1.0.0"
 
   # The gems install from the Gemfiles and gemspecs alone, by content, before
